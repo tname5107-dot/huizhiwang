@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "postgres": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@fabriciofs/mcp-postgres"],
+      "env": {
+        "SQL_CONNECTION_URL": "postgresql://neondb_owner:npg_r9GYtoXHZOc4@ep-still-star-aoks4c1p.c-2.ap-southeast-1.aws.neon.tech/neondb?sslmode=require",
+        "READONLY": "false"
+      }
+    },
+    "puppeteer": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-puppeteer"]
+    },
+    "github": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "your_github_token_here"
+      }
+    }
+  }
+}

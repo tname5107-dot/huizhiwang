@@ -1,0 +1,51 @@
+{
+  "name": "knowledge-hub-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "migrate": "tsx src/db/migrate.ts",
+    "seed": "tsx src/db/seed.ts",
+    "crawl": "tsx src/crawlers/index.ts",
+    "crawl:arxiv": "tsx src/crawlers/index.ts arxiv",
+    "crawl:s2": "tsx src/crawlers/index.ts s2",
+    "crawl:rss": "tsx src/crawlers/index.ts rss",
+    "crawl:all": "tsx src/crawlers/index.ts all",
+    "crawl:schedule": "tsx src/crawlers/index.ts scheduler"
+  },
+  "dependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "crawlee": "^3.16.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "express-rate-limit": "^8.5.2",
+    "fast-xml-parser": "^5.8.0",
+    "he": "^1.2.0",
+    "helmet": "^8.2.0",
+    "iconv-lite": "^0.7.2",
+    "jsonwebtoken": "^9.0.2",
+    "mammoth": "^1.12.0",
+    "multer": "^2.1.1",
+    "node-cron": "^4.2.1",
+    "node-html-parser": "^7.1.0",
+    "pdf-parse": "^2.4.5",
+    "pg": "^8.13.0",
+    "rss-parser": "^3.13.0"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.6",
+    "@types/pg": "^8.11.0",
+    "@types/supertest": "^7.2.0",
+    "supertest": "^7.2.2",
+    "tsx": "^4.19.0",
+    "typescript": "~5.5.0",
+    "vitest": "^4.1.7"
+  }
+}
