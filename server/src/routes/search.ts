@@ -1,9 +1,11 @@
 import { Router } from 'express'
 import { pool } from '../db/pool.js'
+import { optionalAuth } from '../middleware/auth.js'
+import { blockMuteFilter } from '../utils/blockFilter.js'
 
 export const searchRouter = Router()
 
-searchRouter.get('/', async (req, res) => {
+searchRouter.get('/', optionalAuth, async (req, res) => {
   try {
     const { q, type, page = '1', limit = '20' } = req.query as Record<string, string>
     if (!q?.trim()) { res.status(400).json({ error: '搜索关键词不能为空' }); return }
@@ -16,6 +18,13 @@ searchRouter.get('/', async (req, res) => {
     if (type && type !== 'all') {
       params.push(type)
       typeFilter = `AND c.content_type = $${params.length}`
+    }
+
+    // Block/mute filtering for authenticated users
+    let blockFilter = ''
+    if (req.user?.userId) {
+      params.push(req.user.userId)
+      blockFilter = ' ' + blockMuteFilter(params.length)
     }
 
     const { rows } = await pool.query(
@@ -31,7 +40,7 @@ searchRouter.get('/', async (req, res) => {
               similarity(c.title, $1) AS title_sim
        FROM contents c JOIN users u ON c.author_id = u.id
        WHERE c.status = 'published'
-         ${typeFilter}
+         ${typeFilter}${blockFilter}
          AND (
            to_tsvector('simple', coalesce(c.title,'') || ' ' || coalesce(c.body,'') || ' ' || coalesce(c.extra->>'extractedText',''))
            @@ plainto_tsquery('simple', $1)
@@ -51,10 +60,17 @@ searchRouter.get('/', async (req, res) => {
       countTypeFilter = `AND c.content_type = $2`
     }
 
+    // Block/mute filter for count query
+    let countBlockFilter = ''
+    if (req.user?.userId) {
+      countParams.push(req.user.userId)
+      countBlockFilter = ' ' + blockMuteFilter(countParams.length)
+    }
+
     const { rows: [{ count }] } = await pool.query(
       `SELECT COUNT(*) FROM contents c
        WHERE c.status = 'published'
-         ${countTypeFilter}
+         ${countTypeFilter}${countBlockFilter}
          AND (
            to_tsvector('simple', coalesce(c.title,'') || ' ' || coalesce(c.body,'') || ' ' || coalesce(c.extra->>'extractedText',''))
            @@ plainto_tsquery('simple', $1)

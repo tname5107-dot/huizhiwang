@@ -12,7 +12,8 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select'
 import { EDUCATION_LEVELS, SUBJECTS, NEWS_CATEGORIES, COMMUNITY_TABS, COLLABORATION_TABS } from '@/types'
-import { Edit3, Loader2, Plus, X } from 'lucide-react'
+import { Edit3, Loader2, Plus, X, EyeOff } from 'lucide-react'
+import { WritingButton } from '@/components/writing/WritingPanel'
 
 interface EditContentDialogProps {
   open: boolean
@@ -26,16 +27,18 @@ interface EditContentDialogProps {
     tags?: string[]
     extra?: Record<string, string>
   }
+  contentStatus?: string
+  reviewLogs?: Array<{ action: string; reason: string; operatorType: string }>
   onSaved: (updated: Record<string, unknown>) => void
 }
 
-export function EditContentDialog({ open, onOpenChange, contentId, contentType, initialData, onSaved }: EditContentDialogProps) {
+export function EditContentDialog({ open, onOpenChange, contentId, contentType, initialData, contentStatus, reviewLogs, onSaved }: EditContentDialogProps) {
   const [title, setTitle] = useState(initialData.title || '')
   const [body, setBody] = useState(initialData.body || '')
   const [summary, setSummary] = useState(initialData.summary || '')
   const [tagInput, setTagInput] = useState('')
   const [tags, setTags] = useState<string[]>(initialData.tags || [])
-  const [extra, setExtra] = useState<Record<string, string>>(initialData.extra || {})
+  const [extra, setExtra] = useState<Record<string, string | null>>(initialData.extra || {})
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -96,25 +99,36 @@ export function EditContentDialog({ open, onOpenChange, contentId, contentType, 
     switch (contentType) {
       case 'knowledge':
         return (
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label className="text-xs">学段</Label>
-              <Select value={extra.educationLevel || ''} onValueChange={v => setExtra(prev => ({ ...prev, educationLevel: v }))}>
-                <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="选择学段" /></SelectTrigger>
-                <SelectContent>
-                  {EDUCATION_LEVELS.map(l => <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs">学段</Label>
+                <Select value={extra.educationLevel || ''} onValueChange={v => setExtra(prev => ({ ...prev, educationLevel: v }))}>
+                  <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="选择学段" /></SelectTrigger>
+                  <SelectContent>
+                    {EDUCATION_LEVELS.map(l => <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">学科</Label>
+                <Select value={extra.subject || ''} onValueChange={v => setExtra(prev => ({ ...prev, subject: v }))}
+                  disabled={!extra.educationLevel}>
+                  <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="选择学科" /></SelectTrigger>
+                  <SelectContent>
+                    {(SUBJECTS[extra.educationLevel as keyof typeof SUBJECTS] || []).map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">学科</Label>
-              <Select value={extra.subject || ''} onValueChange={v => setExtra(prev => ({ ...prev, subject: v }))}
-                disabled={!extra.educationLevel}>
-                <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="选择学科" /></SelectTrigger>
-                <SelectContent>
-                  {(SUBJECTS[extra.educationLevel as keyof typeof SUBJECTS] || []).map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <Label className="text-xs">购买链接（可选）</Label>
+              <Input
+                value={extra.purchaseLink || ''}
+                onChange={e => setExtra(prev => ({ ...prev, purchaseLink: e.target.value }))}
+                placeholder="书本购买链接，如 https://..."
+                className="h-9"
+              />
             </div>
           </div>
         )
@@ -167,7 +181,7 @@ export function EditContentDialog({ open, onOpenChange, contentId, contentType, 
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 font-[family-name:var(--font-heading)]">
+          <DialogTitle className="flex items-center gap-2 font-heading">
             <Edit3 className="w-4 h-4" />
             编辑内容
           </DialogTitle>
@@ -175,6 +189,24 @@ export function EditContentDialog({ open, onOpenChange, contentId, contentType, 
         </DialogHeader>
 
         <div className="space-y-4 py-2">
+          {/* Hidden content warning — shows matched keywords */}
+          {contentStatus === 'hidden' && reviewLogs && reviewLogs.length > 0 && (
+            <div className="p-4 rounded-xl border-2 border-[#F59E0B]/40 bg-[#F59E0B]/5">
+              <div className="flex items-start gap-2.5">
+                <EyeOff className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
+                <div className="text-sm text-[#92400E]">
+                  <p className="font-semibold mb-1">此内容因以下原因被隐藏，修改后可重新审核：</p>
+                  {reviewLogs.filter((log) => log.action === 'auto_hide').map((log, i) => (
+                    <p key={i} className="text-[#78716C] text-xs">{log.reason}</p>
+                  ))}
+                  {reviewLogs.filter((log) => log.action === 'auto_hide').length === 0 && (
+                    <p className="text-[#78716C] text-xs">{reviewLogs[0]?.reason || '命中违禁词或禁止规则'}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           {error && (
             <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-lg">{error}</div>
           )}
@@ -192,7 +224,33 @@ export function EditContentDialog({ open, onOpenChange, contentId, contentType, 
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">正文</Label>
+            <div className="flex items-center justify-between">
+              <Label className="text-xs">正文</Label>
+              <WritingButton
+                onGetEditorText={() => {
+                  // Strip HTML tags for AI processing
+                  const temp = document.createElement('div')
+                  temp.innerHTML = body
+                  return temp.textContent || temp.innerText || ''
+                }}
+                onApply={(text) => {
+                  // Convert markdown-ish text back to HTML
+                  const html = text
+                    .split('\n\n')
+                    .map((p: string) => p.trim())
+                    .filter(Boolean)
+                    .map((p: string) => {
+                      if (p.startsWith('# ')) return `<h2>${p.slice(2)}</h2>`
+                      if (p.startsWith('## ')) return `<h3>${p.slice(3)}</h3>`
+                      if (p.startsWith('- ')) return `<ul><li>${p.slice(2)}</li></ul>`
+                      if (p.match(/^\d+\. /)) return `<p>${p}</p>`
+                      return `<p>${p}</p>`
+                    })
+                    .join('')
+                  setBody(html)
+                }}
+              />
+            </div>
             <RichTextEditor value={body} onChange={setBody} placeholder="正文内容" />
           </div>
 

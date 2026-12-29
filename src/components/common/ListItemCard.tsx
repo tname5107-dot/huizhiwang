@@ -1,4 +1,5 @@
 import { Card } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 
 interface ListItemCardProps {
   children: React.ReactNode
@@ -9,7 +10,9 @@ interface ListItemCardProps {
 export function ListItemCard({ children, onClick, delay = 0 }: ListItemCardProps) {
   return (
     <Card
-      className="card-hover cursor-pointer border-0 shadow-sm animate-fade-in-up group"
+      className={cn(
+        "cursor-pointer animate-fade-in-up group",
+      )}
       style={{ animationDelay: `${delay}ms` }}
       onClick={onClick}
     >

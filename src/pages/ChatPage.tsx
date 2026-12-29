@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useAuthStore } from '@/store/authStore'
 import { ErrorRetry } from '@/components/common'
 import type { Message, User } from '@/types'
@@ -80,6 +80,7 @@ export function ChatPage() {
           <ArrowLeft className="w-5 h-5" />
         </button>
         <Avatar className="h-9 w-9 ring-2 ring-primary/10">
+          <AvatarImage src={chatUser.avatar} />
           <AvatarFallback className="text-xs bg-primary/10 text-primary font-medium">{chatUser.username.slice(0, 2)}</AvatarFallback>
         </Avatar>
         <div className="flex-1">
@@ -113,7 +114,8 @@ export function ChatPage() {
               <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                 {!isMe && (
                   <Avatar className="h-7 w-7 shrink-0 mr-2 mt-0.5">
-                    <AvatarFallback className="text-[10px] bg-secondary text-secondary-foreground">{chatUser.username.slice(0, 2)}</AvatarFallback>
+                    <AvatarImage src={chatUser.avatar} />
+                    <AvatarFallback className="text-xs bg-secondary text-secondary-foreground">{chatUser.username.slice(0, 2)}</AvatarFallback>
                   </Avatar>
                 )}
                 <div className={`max-w-[70%] px-3.5 py-2 rounded-2xl text-sm leading-relaxed ${
@@ -125,7 +127,8 @@ export function ChatPage() {
                 </div>
                 {isMe && (
                   <Avatar className="h-7 w-7 shrink-0 ml-2 mt-0.5">
-                    <AvatarFallback className="text-[10px] bg-primary/10 text-primary font-medium">{user.username.slice(0, 2)}</AvatarFallback>
+                    <AvatarImage src={user.avatar} />
+                    <AvatarFallback className="text-xs bg-primary/10 text-primary font-medium">{user.username.slice(0, 2)}</AvatarFallback>
                   </Avatar>
                 )}
               </div>
@@ -142,7 +145,7 @@ export function ChatPage() {
           value={newMsg}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewMsg(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && sendMessage()}
-          className="flex-1 bg-secondary/30 border-0 rounded-full px-4"
+          className="flex-1 bg-card/95 backdrop-blur-sm border border-border/50 rounded-full px-4"
         />
         <Button size="icon" onClick={sendMessage} disabled={!newMsg.trim()} className="rounded-full shrink-0">
           <Send className="w-4 h-4" />

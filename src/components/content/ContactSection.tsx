@@ -12,7 +12,7 @@ export function ContactSection() {
     <section className="mt-16 mb-8">
       <Card className="border-0 shadow-sm bg-gradient-to-b from-secondary/20 via-transparent to-transparent">
         <CardContent className="p-6 md:p-10 text-center">
-          <h2 className="text-2xl font-semibold font-[family-name:var(--font-heading)] mb-2">
+          <h2 className="text-2xl font-semibold font-heading mb-2">
             📬 联系我们
           </h2>
           <p className="text-sm text-muted-foreground mb-6">

@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS appeals (
   content_id UUID NOT NULL REFERENCES contents(id) ON DELETE CASCADE,
   user_id UUID NOT NULL REFERENCES users(id),
   reason TEXT NOT NULL,
-  status VARCHAR(15) DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+  status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
   reviewed_by UUID REFERENCES users(id),
   reviewed_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ DEFAULT now()

@@ -1,0 +1,173 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - link "汇知网" [ref=e7] [cursor=pointer]:
+          - /url: /
+          - img [ref=e9]
+          - generic [ref=e11]: 汇知网
+        - navigation [ref=e12]:
+          - link "首页" [ref=e13] [cursor=pointer]:
+            - /url: /
+            - img [ref=e14]
+            - generic [ref=e17]: 首页
+          - link "知无涯" [ref=e18] [cursor=pointer]:
+            - /url: /zhizhiwu
+            - img [ref=e19]
+            - generic [ref=e21]: 知无涯
+          - link "资讯" [ref=e22] [cursor=pointer]:
+            - /url: /news
+            - img [ref=e23]
+            - generic [ref=e26]: 资讯
+          - link "社区" [ref=e27] [cursor=pointer]:
+            - /url: /community
+            - img [ref=e28]
+            - generic [ref=e33]: 社区
+          - link "协作" [ref=e34] [cursor=pointer]:
+            - /url: /collaboration
+            - img [ref=e35]
+            - generic [ref=e40]: 协作
+      - generic [ref=e42]:
+        - img [ref=e43]
+        - textbox "全站搜索..." [ref=e46]
+      - generic [ref=e47]:
+        - button "发布" [ref=e48]:
+          - img
+          - generic [ref=e49]: 发布
+        - button [ref=e50]:
+          - img
+        - button [ref=e51]:
+          - img
+        - button "ed" [ref=e52]:
+          - generic [ref=e54] [cursor=pointer]: ed
+  - main [ref=e55]:
+    - generic [ref=e57]:
+      - generic [ref=e59]:
+        - generic [ref=e60]:
+          - img [ref=e61]
+          - text: 知识共享社区
+        - heading "汇知网 · 让知识自由流动" [level=1] [ref=e64]
+        - paragraph [ref=e65]: 一个开放、温暖的知识分享平台。在这里，每个人都可以是学习者，也可以是分享者。
+        - generic [ref=e66]:
+          - button "探索知无涯" [ref=e67]:
+            - img
+            - text: 探索知无涯
+            - img
+          - button "分享你的知识" [ref=e68]
+        - generic [ref=e69]:
+          - generic [ref=e70]:
+            - generic [ref=e71]: 1,200+
+            - generic [ref=e72]: 知识条目
+          - generic [ref=e73]:
+            - generic [ref=e74]: 5,000+
+            - generic [ref=e75]: 社区成员
+          - generic [ref=e76]:
+            - generic [ref=e77]: 30,000+
+            - generic [ref=e78]: 互动次数
+      - generic [ref=e79]:
+        - generic [ref=e80]:
+          - generic [ref=e81]:
+            - heading "热门知识" [level=2] [ref=e82]:
+              - img [ref=e83]
+              - text: 热门知识
+            - paragraph [ref=e86]: 发现社区中最受欢迎的知识分享
+          - generic [ref=e87]:
+            - combobox [ref=e88]:
+              - generic [ref=e89]: hotness
+              - img: ▼
+            - textbox [ref=e90]: hotness
+            - combobox [ref=e91]:
+              - generic [ref=e92]: all
+              - img: ▼
+            - textbox [ref=e93]: all
+            - tablist [ref=e95]:
+              - tab "全部" [selected] [ref=e96]
+              - tab "小学" [ref=e97]
+              - tab "初中" [ref=e98]
+              - tab "高中" [ref=e99]
+              - tab "大学" [ref=e100]
+              - tab "专业" [ref=e101]
+        - generic [ref=e147]:
+          - generic [ref=e149] [cursor=pointer]:
+            - generic [ref=e151]: · 数学
+            - generic [ref=e153]:
+              - generic [ref=e154]:
+                - generic [ref=e156]: s
+                - generic [ref=e157]: sweetfish
+              - generic [ref=e158]:
+                - generic [ref=e159]:
+                  - img [ref=e160]
+                  - text: "0"
+                - generic [ref=e162]:
+                  - img [ref=e163]
+                  - text: "0"
+            - generic [ref=e165]: 最终测试
+          - generic [ref=e167] [cursor=pointer]:
+            - generic [ref=e169]: 小学 · 数学
+            - generic [ref=e171]:
+              - generic [ref=e172]:
+                - generic [ref=e174]: s
+                - generic [ref=e175]: sweetfish
+              - generic [ref=e176]:
+                - generic [ref=e177]:
+                  - img [ref=e178]
+                  - text: "1"
+                - generic [ref=e180]:
+                  - img [ref=e181]
+                  - text: "0"
+            - generic [ref=e183]: 好的
+            - generic [ref=e184]: 帅
+          - generic [ref=e186] [cursor=pointer]:
+            - generic [ref=e187]:
+              - generic [ref=e188]: 大学 · 理学
+              - generic [ref=e189]: 文件
+            - generic [ref=e191]:
+              - generic [ref=e192]:
+                - generic [ref=e194]: s
+                - generic [ref=e195]: sweetfish
+              - generic [ref=e196]:
+                - generic [ref=e197]:
+                  - img [ref=e198]
+                  - text: "0"
+                - generic [ref=e200]:
+                  - img [ref=e201]
+                  - text: "0"
+            - generic [ref=e203]: 热解方面论文
+            - generic [ref=e204]: 测试一下
+          - generic [ref=e206] [cursor=pointer]:
+            - generic [ref=e207]:
+              - generic [ref=e208]: 高中 · ��ѧ
+              - generic [ref=e209]: 文件
+            - generic [ref=e211]:
+              - generic [ref=e212]:
+                - generic [ref=e214]: s
+                - generic [ref=e215]: sweetfish
+              - generic [ref=e216]:
+                - generic [ref=e217]:
+                  - img [ref=e218]
+                  - text: "0"
+                - generic [ref=e220]:
+                  - img [ref=e221]
+                  - text: "0"
+            - generic [ref=e223]: ���к���֪ʶ���ܽ�
+            - generic [ref=e224]: һ�κ��������κ�����
+          - generic [ref=e226] [cursor=pointer]:
+            - generic [ref=e228]: ·
+            - generic [ref=e230]:
+              - generic [ref=e231]:
+                - generic [ref=e233]: t
+                - generic [ref=e234]: testnotifyuser
+              - generic [ref=e235]:
+                - generic [ref=e236]:
+                  - img [ref=e237]
+                  - text: "2"
+                - generic [ref=e239]:
+                  - img [ref=e240]
+                  - text: "1"
+            - generic [ref=e242]: ����֪֪ͨʶ��
+  - contentinfo [ref=e139]:
+    - generic [ref=e141]:
+      - generic [ref=e142]:
+        - generic [ref=e143]: 汇知网
+        - generic [ref=e144]: — 让知识自由流动
+      - generic [ref=e146]: © 2026

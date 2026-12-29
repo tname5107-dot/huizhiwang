@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>学生咨询登记表 · 线上 1 对 1 学科辅导</title>
+<style>
+  :root {
+    --paper: #F7F5F0; --surface: #FFFFFF; --ink: #1C2B2D; --ink-2: #526365; --ink-3: #8A999A;
+    --teal: #1F6F8B; --teal-deep: #155268; --teal-soft: #E7F2F5;
+    --warm: #D97E4A; --warm-soft: #FDF0E7; --green: #3F8F7E; --green-soft: #E8F4F0;
+    --line: #E6E2D9; --shadow: 0 1px 3px rgba(28,43,45,.05), 0 8px 28px rgba(28,43,45,.04);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-size: 14px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; color: inherit; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 0 14px 48px; }
+  .hero { padding: 24px 4px 18px; text-align: center; }
+  .mark {
+    width: 44px; height: 44px; border-radius: 13px; background: var(--teal); color: #fff;
+    display: grid; place-items: center; font-size: 20px; font-weight: 700; margin: 0 auto 10px;
+  }
+  .hero h1 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+  .hero p { margin: 0; color: var(--ink-2); font-size: 12.5px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+  .top { padding: 18px 20px 14px; }
+  .top h2 { margin: 0 0 4px; font-size: 16px; }
+  .top p { margin: 0; color: var(--ink-2); font-size: 12px; }
+  .track { height: 5px; background: #EDEAE3; border-radius: 99px; margin-top: 14px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: var(--warm); border-radius: 99px; transition: width .25s; }
+  .plabel { font-size: 11px; color: var(--ink-3); margin-top: 7px; }
+  .sec { padding: 18px 20px; border-top: 1px solid var(--line); }
+  .sec-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; margin-bottom: 3px; }
+  .sec-title .idx { width: 22px; height: 22px; border-radius: 7px; background: var(--teal-soft); color: var(--teal-deep); display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .sec-hint { color: var(--ink-3); font-size: 12px; margin: 0 0 13px 30px; }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; margin-bottom: 8px; flex-wrap: wrap; }
+  .req { font-size: 10px; font-weight: 700; background: var(--warm-soft); color: #B35D2E; padding: 1px 6px; border-radius: 5px; }
+  .opt { font-size: 10px; color: var(--ink-3); font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 11px; background: #FCFBF8; color: var(--ink-2); font-size: 13px; display: inline-flex; align-items: center; transition: .14s; user-select: none; }
+  .chip:hover { border-color: #A8C6D0; }
+  .chip.on { border-color: var(--teal); background: var(--teal-soft); color: var(--teal-deep); font-weight: 600; }
+  .chip.big { min-width: 104px; justify-content: center; min-height: 46px; }
+  .txt { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #FCFBF8; outline: none; }
+  .txt:focus { border-color: var(--teal); background: #fff; box-shadow: 0 0 0 3px rgba(31,111,139,.09); }
+  .note { font-size: 11px; color: var(--ink-3); margin-top: 6px; }
+  .locked { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; background: var(--teal-soft); border: 1px solid #CDE3EA; border-radius: 11px; color: var(--teal-deep); font-size: 13px; font-weight: 600; }
+  .locked small { display: block; font-weight: 400; font-size: 11px; opacity: .85; margin-top: 2px; }
+  .pill { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--green-soft); color: #2C6E60; white-space: nowrap; }
+  .foot { padding: 18px 20px 22px; border-top: 1px solid var(--line); }
+  .privacy { background: #FAF9F5; border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; font-size: 11.5px; color: var(--ink-2); line-height: 1.75; margin-bottom: 14px; }
+  .privacy b { color: var(--ink); }
+  .consent { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; color: var(--ink-2); margin-bottom: 14px; cursor: pointer; }
+  .consent input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--teal); flex: none; }
+  .submit { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--teal); color: #fff; font-size: 15px; font-weight: 700; }
+  .submit:hover { background: var(--teal-deep); }
+  .legal { margin-top: 12px; font-size: 11px; color: var(--ink-3); text-align: center; }
+  .success { padding: 36px 22px; text-align: center; }
+  .sicon { width: 52px; height: 52px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: grid; place-items: center; font-size: 25px; margin: 0 auto 12px; }
+  .success h3 { margin: 0 0 8px; font-size: 18px; }
+  .success p { color: var(--ink-2); font-size: 13px; margin: 0 0 14px; }
+  .sendbox { background: var(--warm-soft); border: 1px solid #F2D5C1; border-radius: 11px; padding: 12px 14px; text-align: left; font-size: 12px; color: #8B4A22; margin-bottom: 14px; }
+  .summary { width: 100%; min-height: 130px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #FCFBF8; font-size: 11.5px; line-height: 1.7; resize: vertical; outline: none; }
+  .btn { border: 1px solid var(--line); background: #fff; padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+  .btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; width: 100%; min-height: 44px; }
+  .ok { color: var(--green); font-weight: 600; }
+  @media (max-width: 640px) { .hero { padding-top: 16px; } .sec, .top, .foot { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="mark">讲</div>
+    <h1>学生咨询登记表</h1>
+    <p>中小学理科线上 1 对 1 · 本服务仅提供线上课</p>
+  </div>
+
+  <div class="card" id="formCard">
+    <div class="top">
+      <h2>家长您好，请花约 1 分钟填写</h2>
+      <p>我会据此准备针对性的 3 题诊断和 40 分钟试听内容；填完不用等，24 小时内联系您。</p>
+      <div class="track"><div class="fill" id="progFill"></div></div>
+      <div class="plabel" id="progLabel">已完成 0 / 8 项必填</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="idx">1</span>学生基础</div>
+      <p class="sec-hint">选一下年级和科目，我好提前准备试听内容</p>
+      <div class="field">
+        <label>学生称呼 <span class="req">必填</span> <span class="opt">填小名即可，不必写全名</span></label>
+        <input class="txt" id="f_name" maxlength="20" placeholder="如：小宇、桐桐" />
+      </div>
+      <div class="field">
+        <label>年级 <span class="req">必填</span></label>
+        <div class="chips" data-single="grade">
+          <button class="chip" data-v="小学1-3年级">小学1-3</button><button class="chip" data-v="小学4-6年级">小学4-6</button>
+          <button class="chip" data-v="初一">初一</button><button class="chip" data-v="初二">初二</button>
+          <button class="chip" data-v="初三">初三</button><button class="chip" data-v="高一">高一</button>
+          <button class="chip" data-v="高二">高二</button><button class="chip" data-v="高三">高三</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>咨询科目 <span class="req">必填</span> <span class="opt">可多选，最多 3 项</span></label>
+        <div class="chips" data-multi="subjects" data-limit="3">
+          <button class="chip" data-v="数学">数学</button><button class="chip" data-v="物理">物理</button>
+          <button class="chip" data-v="化学">化学</button><button class="chip" data-v="生物">生物</button>
+          <button class="chip" data-v="英语">英语</button><button class="chip" data-v="语文">语文</button>
+          <button class="chip" data-v="科学">科学</button><button class="chip" data-v="其他">其他</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="idx">2</span>学习现状</div>
+      <p class="sec-hint">用区间定位起点就行，不必提供成绩单</p>
+      <div class="field">
+        <label>平时成绩档位 <span class="req">必填</span></label>
+        <div class="chips" data-single="scoreBand">
+          <button class="chip" data-v="前10%">班级前 10%</button>
+          <button class="chip" data-v="前10-30%">前 10–30%</button>
+          <button class="chip" data-v="中等">中等</button>
+          <button class="chip" data-v="后30%">后 30%</button>
+          <button class="chip" data-v="不清楚">暂不清楚</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>最想解决的卡点 <span class="opt">引导项 · 最多选 2 项，用于准备试听</span></label>
+        <div class="chips" data-multi="pain" data-limit="2">
+          <button class="chip" data-v="概念听不懂">概念听不懂</button>
+          <button class="chip" data-v="会做但算错">会做但算错</button>
+          <button class="chip" data-v="审题丢分">审题丢分</button>
+          <button class="chip" data-v="步骤不规范">步骤不规范</button>
+          <button class="chip" data-v="速度慢">速度慢做不完</button>
+          <button class="chip" data-v="压轴题不会">压轴题不会</button>
+          <button class="chip" data-v="前面有断层">前面有断层</button>
+          <button class="chip" data-v="订正了还错">订正了还错</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>教材版本 <span class="opt">选填，试听前确认也可以</span></label>
+        <div class="chips" data-single="textbook">
+          <button class="chip" data-v="人教版">人教版</button><button class="chip" data-v="北师大版">北师大版</button>
+          <button class="chip" data-v="苏教版">苏教版</button><button class="chip" data-v="沪教版">沪教版</button>
+          <button class="chip" data-v="不确定">不确定</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="idx">3</span>需求与意向</div>
+      <p class="sec-hint">如实记录您的偏好；目前仅开设线上 1 对 1，小班正在登记需求</p>
+      <div class="field">
+        <label>意向课型 <span class="req">必填</span> <span class="opt">可多选</span></label>
+        <div class="chips" data-multi="classType" data-limit="3">
+          <button class="chip big" data-v="1对1">1 对 1</button>
+          <button class="chip big" data-v="小班课">小班课</button>
+          <button class="chip big" data-v="大班课">大班课</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>授课形式 <span class="req">必填</span></label>
+        <div class="locked">
+          <div>✓ 线上直播（当前提供）<small>本服务仅提供线上课，暂不提供线下授课</small></div>
+          <span class="pill">仅线上</span>
+        </div>
+        <div style="margin-top:8px"><button class="chip" id="offlineFlag" style="font-size:12px;min-height:34px;padding:5px 11px">我更希望线下（仅用于统计需求，不影响提交）</button></div>
+      </div>
+      <div class="field">
+        <label>每周可上课时间段 <span class="req">必填</span> <span class="opt">可多选</span></label>
+        <div class="chips" data-multi="slots" data-limit="5">
+          <button class="chip" data-v="工作日晚上">工作日晚上</button>
+          <button class="chip" data-v="周末上午">周末上午</button>
+          <button class="chip" data-v="周末下午">周末下午</button>
+          <button class="chip" data-v="周末晚上">周末晚上</button>
+          <button class="chip" data-v="时间不固定">时间不固定</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>试听意向 <span class="opt">引导项</span></label>
+        <div class="chips" data-single="trialIntent">
+          <button class="chip" data-v="希望安排试听">希望安排试听</button>
+          <button class="chip" data-v="先发资料了解">先发资料了解</button>
+          <button class="chip" data-v="暂不试听">暂不试听</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>期望开课时间 <span class="opt">引导项</span></label>
+        <div class="chips" data-single="startWhen">
+          <button class="chip" data-v="尽快（1周内）">尽快（1周内）</button>
+          <button class="chip" data-v="本月内">本月内</button>
+          <button class="chip" data-v="寒暑假">寒暑假</button>
+          <button class="chip" data-v="先了解暂不定">先了解暂不定</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="idx">4</span>联系方式与来源</div>
+      <p class="sec-hint">只留一个联系方式，方便在您方便沟通的时段联系</p>
+      <div class="field">
+        <label>联系方式（微信或手机任选其一） <span class="req">必填</span></label>
+        <input class="txt" id="f_contact" placeholder="微信号 / 手机号任选其一" />
+        <div class="note">仅用于试听通知与教学沟通，不向第三方提供</div>
+      </div>
+      <div class="field">
+        <label>您从哪里了解到我 <span class="req">必填</span></label>
+        <div class="chips" data-single="source">
+          <button class="chip" data-v="转介绍">朋友/家长推荐</button>
+          <button class="chip" data-v="家长群">家长群</button>
+          <button class="chip" data-v="朋友圈">朋友圈</button>
+          <button class="chip" data-v="本地社群">本地社群</button>
+          <button class="chip" data-v="本地生活平台">本地生活平台</button>
+          <button class="chip" data-v="其他">其他</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>补充说明 <span class="opt">选填</span></label>
+        <input class="txt" id="f_note" maxlength="120" placeholder="方便沟通的时段、特殊诉求等，愿意写再写" />
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="privacy">
+        <b>隐私与服务说明</b><br>
+        您填写的信息仅用于本次咨询、试听安排与后续线上教学服务，提交后由老师本人查看和保管，不会出售、出租或向第三方提供，也不会用于无关营销推送。<br>
+        本表<b>不收集</b>孩子真实姓名、学校、家庭住址、身份证号、成绩单照片与家庭收入。涉及不满 14 周岁未成年人信息的，需监护人同意；您可随时联系老师查阅、更正或删除已提交信息（7 个工作日内处理）。<br>
+        本服务为个人线上学科辅导，遵守当地学科类培训相关管理规定；<b>不承诺提分或升学结果</b>，登记不代表报名、不收费，也不保证一定能组出小班。
+      </div>
+      <label class="consent">
+        <input type="checkbox" id="f_consent" />
+        <span>我是孩子的监护人 / 家长，已阅读并同意上述信息仅用于本次咨询与后续教学服务。</span>
+      </label>
+      <button class="submit" id="submitLead">提交登记</button>
+      <div class="legal">提交后请按下一页提示把登记信息发送给老师，老师才会收到</div>
+    </div>
+
+    <div class="success" id="formSuccess" style="display:none">
+      <div class="sicon">✓</div>
+      <h3>已收到，感谢信任！</h3>
+      <p>老师会在 24 小时内通过微信联系您，并针对所选年级与科目准备 3 题诊断和 40 分钟试听内容。您填写的信息仅用于本次咨询与教学服务；如需更正或删除，随时联系老师即可。</p>
+      <div class="sendbox"><b>请完成最后一步：</b>点击下方按钮复制本次登记信息，粘贴发送给老师微信。不发送的话老师看不到您填的内容。</div>
+      <textarea class="summary" id="summaryText" readonly></textarea>
+      <div style="height:10px"></div>
+      <button class="btn primary" id="copyBtn">复制登记信息，发老师微信</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const state = { subjects: [], pain: [], classType: [], slots: [], offline: false };
+
+  $$('.chips').forEach(group => group.addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    if (group.dataset.single) {
+      $$('.chip', group).forEach(c => c.classList.remove('on'));
+      chip.classList.add('on');
+      state[group.dataset.single] = chip.dataset.v;
+    } else {
+      const key = group.dataset.multi, limit = parseInt(group.dataset.limit || '99', 10);
+      const i = state[key].indexOf(chip.dataset.v);
+      if (i >= 0) { state[key].splice(i, 1); chip.classList.remove('on'); }
+      else if (state[key].length < limit) { state[key].push(chip.dataset.v); chip.classList.add('on'); }
+    }
+    updateProgress();
+  }));
+  $('#offlineFlag').addEventListener('click', function () {
+    state.offline = !state.offline; this.classList.toggle('on', state.offline);
+  });
+  ['f_name', 'f_contact'].forEach(id => $('#' + id).addEventListener('input', updateProgress));
+  function updateProgress() {
+    const done = [$('#f_name').value.trim(), state.grade, state.subjects.length, state.scoreBand,
+      state.classType.length, state.slots.length, $('#f_contact').value.trim(), state.source].filter(Boolean).length;
+    $('#progFill').style.width = (done / 8 * 100) + '%';
+    $('#progLabel').textContent = '已完成 ' + done + ' / 8 项必填';
+  }
+
+  $('#submitLead').addEventListener('click', () => {
+    const d = {
+      学生称呼: $('#f_name').value.trim(), 年级: state.grade, 咨询科目: state.subjects.join('、'),
+      成绩档位: state.scoreBand, 最想解决的卡点: state.pain.join('、'), 教材版本: state.textbook || '',
+      意向课型: state.classType.join('、'), 授课形式: '仅线上' + (state.offline ? '（家长更希望线下）' : ''),
+      可上课时段: state.slots.join('、'), 试听意向: state.trialIntent || '', 期望开课时间: state.startWhen || '',
+      联系方式: $('#f_contact').value.trim(), 了解渠道: state.source, 补充说明: $('#f_note').value.trim()
+    };
+    const need = ['学生称呼','年级','咨询科目','成绩档位','意向课型','可上课时段','联系方式','了解渠道'];
+    const miss = need.filter(k => !d[k]);
+    if (miss.length) { alert('请先填写必填项：' + miss.join('、')); return; }
+    if (!$('#f_consent').checked) { alert('请先勾选监护人 / 家长信息使用同意'); return; }
+
+    const lines = Object.entries(d).filter(([, v]) => v).map(([k, v]) => k + '：' + v);
+    $('#summaryText').value = '【学生咨询登记】\n' + lines.join('\n') + '\n登记时间：' + new Date().toLocaleString('zh-CN');
+    $('#formCard').style.display = 'none';
+    $('#formSuccess').style.display = 'block';
+    window.scrollTo(0, 0);
+  });
+  $('#copyBtn').addEventListener('click', async function () {
+    const txt = $('#summaryText').value;
+    try { await navigator.clipboard.writeText(txt); }
+    catch (e) { $('#summaryText').select(); document.execCommand('copy'); }
+    this.textContent = '已复制 ✓ 请粘贴发送给老师微信';
+    this.classList.add('ok');
+  });
+})();
+</script>
+</body>
+</html>

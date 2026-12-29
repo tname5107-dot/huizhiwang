@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS reports (
   reporter_id UUID NOT NULL REFERENCES users(id),
   reason VARCHAR(100) NOT NULL,
   detail TEXT,
-  status VARCHAR(15) DEFAULT 'pending' CHECK (status IN ('pending','auto_confirmed','auto_cleared','manual_confirmed','manual_cleared')),
+  status VARCHAR(20) DEFAULT 'pending' CHECK (status IN ('pending','auto_confirmed','auto_cleared','manual_confirmed','manual_cleared')),
   reviewed_by UUID REFERENCES users(id),
   reviewed_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ DEFAULT now(),

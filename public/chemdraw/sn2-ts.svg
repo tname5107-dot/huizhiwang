@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300">
+<g opacity="0.35" stroke="var(--border, #e5e7eb)" stroke-width="1">
+<line x1="120" y1="0" x2="120" y2="300"/><line x1="240" y1="0" x2="240" y2="300"/><line x1="360" y1="0" x2="360" y2="300"/><line x1="480" y1="0" x2="480" y2="300"/><line x1="600" y1="0" x2="600" y2="300"/><line x1="0" y1="60" x2="720" y2="60"/><line x1="0" y1="120" x2="720" y2="120"/><line x1="0" y1="180" x2="720" y2="180"/><line x1="0" y1="240" x2="720" y2="240"/>
+</g>
+<g class="chemdraw-structure" data-source="ChemDraw 26.0.0">
+<text x="226.0" y="157.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="600" fill="#d64545">OH</text>
+<text x="241.0" y="136.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#d64545">−</text>
+</g>
+<line x1="256" y1="150" x2="342" y2="150" stroke="var(--primary, #2563eb)" stroke-width="2.2" stroke-dasharray="5 5"/>
+<line x1="378" y1="150" x2="462" y2="150" stroke="#c2562d" stroke-width="2.2" stroke-dasharray="5 5"/>
+<g class="chemdraw-structure" data-source="ChemDraw 26.0.0">
+<text x="488.0" y="157.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="600" fill="#c2562d">Br</text>
+<text x="503.0" y="136.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#c2562d">−</text>
+</g>
+<line x1="360" y1="144" x2="360" y2="96" stroke="var(--foreground, #1f2937)" stroke-width="1.8"/>
+<text x="360" y="86" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="var(--foreground, #1f2937)">H</text>
+<line x1="355" y1="154" x2="312" y2="204" stroke="var(--foreground, #1f2937)" stroke-width="1.8"/>
+<text x="302" y="220" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="var(--foreground, #1f2937)">CH₃</text>
+<line x1="365" y1="154" x2="408" y2="204" stroke="var(--foreground, #1f2937)" stroke-width="1.8"/>
+<text x="418" y="220" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="var(--foreground, #1f2937)">H</text>
+<text x="360" y="150" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="var(--foreground, #1f2937)">C</text>
+<text x="226" y="118" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#d64545">δ−</text>
+<text x="488" y="118" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#c2562d">δ−</text>
+<text x="360" y="264" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="var(--muted-foreground, #6b7280)">虚线 = 部分成键 / 部分断键 · 轴向 O···C···Br 约 180°</text>
+</svg>

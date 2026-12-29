@@ -1,29 +1,32 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 
 interface GridCardProps {
   children: React.ReactNode
   onClick: () => void
-  delay?: number
   cover?: string
   title: string
   description: string
+  className?: string
 }
 
-export function GridCard({ children, onClick, delay = 0, cover, title, description }: GridCardProps) {
+export function GridCard({ children, onClick, cover, title, description, className }: GridCardProps) {
   return (
     <Card
-      className="card-hover cursor-pointer border-0 shadow-sm animate-fade-in-up overflow-hidden group"
-      style={{ animationDelay: `${delay}ms` }}
+      className={cn(
+        "cursor-pointer overflow-hidden group",
+        className
+      )}
       onClick={onClick}
     >
       {cover && (
         <div className="aspect-video overflow-hidden bg-secondary/50">
-          <img src={cover} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <img src={cover} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" />
         </div>
       )}
       <CardHeader className="p-5 pb-3">
         {children}
-        <CardTitle className="text-base leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+        <CardTitle className="text-base leading-snug line-clamp-2 group-hover:text-primary transition-colors duration-300">
           {title}
         </CardTitle>
         <CardDescription className="line-clamp-2 text-sm leading-relaxed mt-1.5 indent-[2em]">

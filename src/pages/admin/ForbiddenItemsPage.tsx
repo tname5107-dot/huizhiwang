@@ -73,7 +73,7 @@ export function ForbiddenItemsPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold font-[family-name:var(--font-heading)] flex items-center gap-2">
+        <h1 className="text-2xl font-bold font-heading flex items-center gap-2">
           <Ban className="w-6 h-6 text-primary" />
           禁止项管理
         </h1>
@@ -84,7 +84,7 @@ export function ForbiddenItemsPage() {
       </div>
 
       {showForm && (
-        <Card className="border-0 shadow-sm mb-4">
+        <Card className="mb-4">
           <CardContent className="p-4 space-y-3">
             <Input placeholder="规则名称" value={form.name} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(p => ({ ...p, name: e.target.value }))} className="bg-secondary/20 border-0" />
             <Textarea placeholder="规则描述（可选）" value={form.description} onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setForm(p => ({ ...p, description: e.target.value }))} rows={2} className="bg-secondary/20 border-0 resize-none" />
@@ -111,7 +111,7 @@ export function ForbiddenItemsPage() {
       {loading ? (
         <div className="space-y-2">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i} className="animate-pulse border-0 shadow-sm">
+            <Card key={i} className="animate-pulse ">
               <CardContent className="p-4 h-12" />
             </Card>
           ))}
@@ -121,14 +121,14 @@ export function ForbiddenItemsPage() {
       ) : (
         <div className="space-y-1">
           {items.map(item => (
-            <Card key={item.id} className={`border-0 shadow-sm ${!item.is_active ? 'opacity-50' : ''}`}>
+            <Card key={item.id} className={`${!item.is_active ? 'opacity-50' : ''}`}>
               <CardContent className="p-3 flex items-center justify-between">
                 <div className="flex items-center gap-3 min-w-0">
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-sm">{item.name}</span>
                       <Badge variant="secondary" className="text-xs font-normal">{MATCH_TYPE_LABELS[item.match_type]}</Badge>
-                      {!item.is_active && <Badge className="text-xs font-normal bg-gray-500/15 text-gray-500">已禁用</Badge>}
+                      {!item.is_active && <Badge className="text-xs font-normal bg-[#64748B]/10 text-[#64748B]">已禁用</Badge>}
                     </div>
                     <p className="text-xs text-muted-foreground truncate max-w-md mt-0.5">
                       {item.match_type === 'regex' ? `正则: ${item.match_value}` : `短语: ${item.match_value}`}

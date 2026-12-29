@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { pool } from '../db/pool.js'
 import { authenticate } from '../middleware/auth.js'
+import { ATOMIC_BOOKMARK_TOGGLE } from '../utils/queryHelpers.js'
 
 export const bookmarksRouter = Router()
 
@@ -42,22 +43,9 @@ bookmarksRouter.get('/', authenticate, async (req, res) => {
 bookmarksRouter.post('/:id', authenticate, async (req, res) => {
   try {
     const { id } = req.params
-    const { rows: existing } = await pool.query(
-      'SELECT id FROM bookmarks WHERE user_id = $1 AND content_id = $2',
-      [req.user!.userId, id]
-    )
-
-    if (existing.length > 0) {
-      await pool.query('DELETE FROM bookmarks WHERE user_id = $1 AND content_id = $2', [req.user!.userId, id])
-    } else {
-      await pool.query('INSERT INTO bookmarks (user_id, content_id) VALUES ($1, $2)', [req.user!.userId, id])
-    }
-
-    await pool.query(
-      'UPDATE contents SET bookmarks_count = (SELECT COUNT(*) FROM bookmarks WHERE content_id = $1) WHERE id = $1',
-      [id]
-    )
-    res.json({ ok: true, bookmarked: existing.length === 0 })
+    const { rows } = await pool.query(ATOMIC_BOOKMARK_TOGGLE, [req.user!.userId, id])
+    const delta = rows[0]?.delta ?? 0
+    res.json({ ok: true, bookmarked: delta === 1 })
   } catch (err) {
     res.status(500).json({ error: '收藏失败' })
   }

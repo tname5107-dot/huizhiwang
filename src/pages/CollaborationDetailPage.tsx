@@ -1,18 +1,18 @@
 import { useState, useEffect, useCallback } from 'react'
 import DOMPurify from 'dompurify'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Link } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { COLLABORATION_TABS, type CommunityPost, type ReputationEntry, type ContentStatus } from '@/types'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { COLLABORATION_TABS, CATEGORY_COLORS } from '@/types'
 import { useAuthStore } from '@/store/authStore'
 import { ReportButton } from '@/components/content/ReportButton'
 import { AppealButton } from '@/components/content/AppealButton'
 import { EditContentDialog } from '@/components/content/EditContentDialog'
 import { ErrorRetry } from '@/components/common'
-import { Handshake, Clock, CheckCircle, XCircle, Star, Send, CornerDownLeft, RotateCcw, MessageCircle, Edit3, Trash2 } from 'lucide-react'
+import { Handshake, Clock, CheckCircle, XCircle, Star, Send, CornerDownLeft, MessageCircle, Edit3, Trash2 } from 'lucide-react'
 
 interface Application {
   id: string
@@ -51,13 +51,6 @@ interface Detail {
   reviews: Review[]
 }
 
-const TYPE_ICONS: Record<string, typeof Handshake> = {
-  find_teacher: ({ className }: { className?: string }) => <span className={className}>🎓</span>,
-  find_student: ({ className }: { className?: string }) => <span className={className}>👤</span>,
-  find_classmate: ({ className }: { className?: string }) => <span className={className}>📚</span>,
-  find_partner: ({ className }: { className?: string }) => <span className={className}>🤝</span>,
-}
-
 export function CollaborationDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { user } = useAuthStore()
@@ -79,7 +72,7 @@ export function CollaborationDetailPage() {
     setLoading(true)
     setFetchError(null)
     fetch(`/api/collaboration/${id}`)
-      .then(r => r.json())
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
       .then(data => { setDetail(data); setLoading(false) })
       .catch(() => { setFetchError('加载失败，请稍后重试'); setLoading(false) })
   }, [id])
@@ -94,6 +87,7 @@ export function CollaborationDetailPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: applyMsg }),
     })
+    if (res.status === 401) { navigate('/login'); return }
     if (res.ok) {
       fetchDetail()
       setApplyMsg('')
@@ -112,6 +106,7 @@ export function CollaborationDetailPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action }),
     })
+    if (res.status === 401) { navigate('/login'); return }
     if (res.ok) {
       fetchDetail()
     } else {
@@ -124,14 +119,18 @@ export function CollaborationDetailPage() {
   const handleComplete = async () => {
     setActionLoading('complete')
     const res = await fetch(`/api/collaboration/${id}/complete`, { method: 'POST' })
+    if (res.status === 401) { navigate('/login'); return }
     if (res.ok) fetchDetail()
+    else { const data = await res.json().catch(() => ({})); setError(data.error || '操作失败') }
     setActionLoading(null)
   }
 
   const handleRelease = async () => {
     setActionLoading('release')
     const res = await fetch(`/api/collaboration/${id}/release`, { method: 'POST' })
+    if (res.status === 401) { navigate('/login'); return }
     if (res.ok) fetchDetail()
+    else { const data = await res.json().catch(() => ({})); setError(data.error || '操作失败') }
     setActionLoading(null)
   }
 
@@ -143,6 +142,7 @@ export function CollaborationDetailPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ rating: reviewRating, review: reviewText }),
     })
+    if (res.status === 401) { navigate('/login'); return }
     if (res.ok) {
       fetchDetail()
       setReviewText('')
@@ -198,14 +198,14 @@ export function CollaborationDetailPage() {
       {/* Header */}
       <div className="mb-6">
         <div className="flex items-center gap-2 mb-3">
-          <Badge variant="secondary" className="text-xs font-normal bg-primary/8 text-primary gap-1">
+          <Badge variant="secondary" className={`text-xs font-normal gap-1 border ${CATEGORY_COLORS[detail.type] || 'bg-primary/8 text-primary'}`}>
             <Handshake className="w-3 h-3" />
             {typeLabel}
           </Badge>
           <Badge className={`text-xs font-normal border ${
-            detail.status === 'published' ? 'bg-green-500/15 text-green-600 border-green-500/20' :
-            detail.status === 'claimed' ? 'bg-blue-500/15 text-blue-600 border-blue-500/20' :
-            detail.status === 'completed' ? 'bg-gray-500/15 text-gray-600 border-gray-500/20' :
+            detail.status === 'published' ? 'bg-[#00FF88]/[0.12] text-[#00FF88] border-[#00FF88]/25' :
+            detail.status === 'claimed' ? 'bg-[#00E5FF]/[0.12] text-[#00E5FF] border-[#00E5FF]/25' :
+            detail.status === 'completed' ? 'bg-[#64748B]/10 text-[#64748B] border-[#64748B]/25' :
             'bg-yellow-500/15 text-yellow-600 border-yellow-500/20'
           }`}>
             {detail.status === 'published' ? '待承接' :
@@ -213,12 +213,15 @@ export function CollaborationDetailPage() {
              detail.status === 'completed' ? '已完成' : detail.status}
           </Badge>
         </div>
-        <h1 className="text-2xl font-bold font-[family-name:var(--font-heading)]">{detail.title}</h1>
+        <h1 className="text-2xl font-bold font-heading">{detail.title}</h1>
         <div className="flex items-center gap-2 mt-3 text-sm text-muted-foreground">
-          <Avatar className="h-6 w-6">
-            <AvatarFallback className="text-[10px] bg-secondary text-secondary-foreground">{detail.author.username.slice(0, 2)}</AvatarFallback>
-          </Avatar>
-          <span>{detail.author.username}</span>
+          <Link to={`/users/${detail.author.id}`} className="flex items-center gap-2 hover:opacity-80 transition-opacity" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+            <Avatar className="h-6 w-6">
+              <AvatarImage src={detail.author.avatar} />
+              <AvatarFallback className="text-xs bg-secondary text-secondary-foreground">{detail.author.username.slice(0, 2)}</AvatarFallback>
+            </Avatar>
+            <span className="hover:underline">{detail.author.username}</span>
+          </Link>
           <span>·</span>
           <span>{new Date(detail.createdAt).toLocaleDateString('zh-CN')}</span>
         </div>
@@ -230,13 +233,13 @@ export function CollaborationDetailPage() {
       )}
 
       {/* Body */}
-      <Card className="border-0 shadow-sm mb-6">
+      <Card className="mb-6">
         <CardContent className="p-6">
           <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(detail.content || '<p>暂无详细描述</p>') }} />
           {detail.tags?.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-4">
               {detail.tags.map(tag => (
-                <Badge key={tag} variant="secondary" className="text-[10px] font-normal bg-secondary/50">{tag}</Badge>
+                <Badge key={tag} variant="secondary" className="text-xs font-normal bg-secondary/50">{tag}</Badge>
               ))}
             </div>
           )}
@@ -245,7 +248,7 @@ export function CollaborationDetailPage() {
 
       {/* Claimed by info */}
       {claimedBy && acceptedApp && (
-        <Card className="border-0 shadow-sm mb-6 bg-primary/3">
+        <Card className="mb-6 bg-primary/3">
           <CardContent className="p-4 flex items-center gap-3">
             <CheckCircle className="w-5 h-5 text-primary" />
             <span className="text-sm">已由 <span className="font-medium">{acceptedApp.applicant.username}</span> 承接</span>
@@ -260,7 +263,7 @@ export function CollaborationDetailPage() {
             <Button variant="outline" size="sm" className="gap-2" onClick={() => setEditOpen(true)}>
               <Edit3 className="w-4 h-4" />编辑
             </Button>
-            <Button variant="outline" size="sm" className="gap-2 text-red-600 border-red-300 hover:bg-red-50" onClick={async () => {
+            <Button variant="outline" size="sm" className="gap-2 text-[#EF4444] border-[#EF4444]/30 hover:bg-[#EF4444]/10" onClick={async () => {
               if (!window.confirm('确定要永久删除该内容吗？此操作不可恢复。')) return
               const res = await fetch(`/api/contents/${detail.id}`, { method: 'DELETE' })
               if (res.ok) { navigate('/collaboration') }
@@ -312,9 +315,9 @@ export function CollaborationDetailPage() {
 
       {/* Publisher: Applications queue */}
       {isAuthor && detail.status === 'published' && pendingApps.length > 0 && (
-        <Card className="border-0 shadow-sm mb-6">
+        <Card className="mb-6">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-[family-name:var(--font-heading)]">
+            <CardTitle className="text-base font-heading">
               申请队列 ({pendingApps.length})
             </CardTitle>
           </CardHeader>
@@ -323,23 +326,24 @@ export function CollaborationDetailPage() {
               <div key={app.id} className="flex items-start justify-between p-4 bg-secondary/20 rounded-lg">
                 <div className="flex gap-3 min-w-0">
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="w-5 h-5 rounded-full bg-primary/10 text-primary text-[10px] font-bold flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">
                       {i + 1}
                     </span>
                     <Avatar className="h-8 w-8">
-                      <AvatarFallback className="text-[10px] bg-secondary">{app.applicant.username.slice(0, 2)}</AvatarFallback>
+                      <AvatarImage src={app.applicant.avatar} />
+                      <AvatarFallback className="text-xs bg-secondary">{app.applicant.username.slice(0, 2)}</AvatarFallback>
                     </Avatar>
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-medium">{app.applicant.username}</p>
                     {app.message && <p className="text-xs text-muted-foreground mt-0.5">{app.message}</p>}
-                    <p className="text-[10px] text-muted-foreground mt-1">{new Date(app.createdAt).toLocaleString('zh-CN')}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{new Date(app.createdAt).toLocaleString('zh-CN')}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 ml-4 shrink-0">
                   <Button
                     size="sm" variant="outline"
-                    className="text-green-600 border-green-300 hover:bg-green-50"
+                    className="text-[#00FF88] border-[#00FF88]/30 hover:bg-[#00FF88]/[0.06]"
                     onClick={() => handleAppAction(app.id, 'accept')}
                     disabled={actionLoading === app.id}
                   >
@@ -348,7 +352,7 @@ export function CollaborationDetailPage() {
                   </Button>
                   <Button
                     size="sm" variant="outline"
-                    className="text-red-600 border-red-300 hover:bg-red-50"
+                    className="text-[#EF4444] border-[#EF4444]/30 hover:bg-[#EF4444]/10"
                     onClick={() => handleAppAction(app.id, 'reject')}
                     disabled={actionLoading === app.id}
                   >
@@ -364,9 +368,9 @@ export function CollaborationDetailPage() {
 
       {/* Apply form */}
       {user && !isAuthor && detail.status === 'published' && !detail.applications?.some(a => a.applicant.id === user.id) && (
-        <Card id="apply-form" className="border-0 shadow-sm mb-6">
+        <Card id="apply-form" className="mb-6">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-[family-name:var(--font-heading)]">申请承接</CardTitle>
+            <CardTitle className="text-base font-heading">申请承接</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <Textarea
@@ -386,10 +390,10 @@ export function CollaborationDetailPage() {
 
       {/* Reviews */}
       {detail.status === 'completed' && (
-        <Card className="border-0 shadow-sm mb-6">
+        <Card className="mb-6">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base font-[family-name:var(--font-heading)] flex items-center gap-2">
-              <Star className="w-4 h-4 text-amber-500" />
+            <CardTitle className="text-base font-heading flex items-center gap-2">
+              <Star className="w-4 h-4 text-[#F59E0B]" />
               评价
             </CardTitle>
           </CardHeader>
@@ -399,14 +403,15 @@ export function CollaborationDetailPage() {
                 {detail.reviews.map((r, i) => (
                   <div key={i} className="flex items-start gap-3 p-3 bg-secondary/20 rounded-lg">
                     <Avatar className="h-7 w-7 shrink-0">
-                      <AvatarFallback className="text-[10px] bg-secondary">{r.reviewer.username.slice(0, 2)}</AvatarFallback>
+                      <AvatarImage src={r.reviewer.avatar} />
+                      <AvatarFallback className="text-xs bg-secondary">{r.reviewer.username.slice(0, 2)}</AvatarFallback>
                     </Avatar>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium">{r.reviewer.username}</span>
                         <div className="flex gap-0.5">
                           {Array.from({ length: 5 }).map((_, j) => (
-                            <Star key={j} className={`w-3 h-3 ${j < r.rating ? 'fill-amber-500 text-amber-500' : 'text-muted-foreground/30'}`} />
+                            <Star key={j} className={`w-3 h-3 ${j < r.rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-muted-foreground/30'}`} />
                           ))}
                         </div>
                       </div>
@@ -426,7 +431,7 @@ export function CollaborationDetailPage() {
                 <div className="flex gap-1">
                   {[1, 2, 3, 4, 5].map(n => (
                     <button key={n} onClick={() => setReviewRating(n)}>
-                      <Star className={`w-5 h-5 ${n <= reviewRating ? 'fill-amber-500 text-amber-500' : 'text-muted-foreground/30'}`} />
+                      <Star className={`w-5 h-5 ${n <= reviewRating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-muted-foreground/30'}`} />
                     </button>
                   ))}
                 </div>
@@ -435,7 +440,7 @@ export function CollaborationDetailPage() {
                   value={reviewText}
                   onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setReviewText(e.target.value)}
                   rows={2}
-                  className="bg-secondary/30 border-0 resize-none"
+                  className="bg-secondary/50 border-0 resize-none"
                 />
                 <Button onClick={handleReview} disabled={submittingReview} size="sm" className="gap-2">
                   <Star className="w-3.5 h-3.5" />

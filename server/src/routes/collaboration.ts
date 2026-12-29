@@ -1,77 +1,44 @@
 import { Router } from 'express'
 import { pool } from '../db/pool.js'
 import { authenticate, optionalAuth } from '../middleware/auth.js'
-import { autoReview } from '../services/autoReview.js'
+import { createContent, createApplication } from '../services/contentService.js'
+import { AUTHOR_SELECT, ITEM_SELECT_BASE, timeFilter, sortClause } from '../utils/queryHelpers.js'
+import { createNotification } from '../services/notificationService.js'
 
 export const collaborationRouter = Router()
 
-const AUTHOR_SELECT = `json_build_object(
-  'id', u.id, 'username', u.username, 'avatar', u.avatar,
-  'bio', COALESCE(u.bio, '知识探索者'), 'selfIntro', u.self_intro,
-  'goodAt', u.good_at, 'role', u.role
-)`
-
 const ITEM_SELECT = `
-  c.id, c.content_type AS "contentType", c.title, c.summary, c.body AS "content",
-  c.extra, c.extra->>'type' AS type, c.tags, c.status, c.source,
-  c.likes_count AS "likesCount", c.comments_count AS "commentsCount",
-  c.bookmarks_count AS "bookmarksCount", c.views_count AS "viewsCount",
-  c.hotness, c.featured,
-  c.created_at AS "createdAt", c.updated_at AS "updatedAt",
-  c.published_at AS "publishedAt"
+  ${ITEM_SELECT_BASE},
+  c.extra->>'type' AS type
 `
 
 // Create collaboration request
 collaborationRouter.post('/', authenticate, async (req, res) => {
   try {
-    const { type, title, content, tags } = req.body
+    const { type, title, content, tags, fileName, fileUrl, fileType, fileSize, extractedText } = req.body
     if (!title?.trim()) { res.status(400).json({ error: '标题不能为空' }); return }
     if (!type || !['find_teacher', 'find_student', 'find_classmate', 'find_partner'].includes(type)) {
       res.status(400).json({ error: '请选择协作类型' }); return
     }
 
-    const source = req.user!.role === 'admin' ? 'admin' : 'user'
-    let status = 'published'
+    const item = await createContent({
+      contentType: 'collaboration',
+      title,
+      body: content || '',
+      tags: tags || [],
+      extra: {
+        type,
+        fileName: fileName || undefined,
+        fileUrl: fileUrl || undefined,
+        fileType: fileType || undefined,
+        fileSize: fileSize || undefined,
+        extractedText: extractedText || undefined,
+      },
+      authorId: req.user!.userId,
+      source: req.user!.role === 'admin' ? 'admin' : 'user',
+    })
 
-    if (source === 'user') {
-      const result = autoReview(title, content || '')
-      if (result.decision === 'reject') status = 'rejected'
-      else if (result.decision === 'escalate') status = 'pending'
-
-      const { rows: [item] } = await pool.query(
-        `INSERT INTO contents (content_type, title, body, extra, tags, author_id, source, status, published_at)
-         VALUES ('collaboration', $1, $2, $3, $4, $5, $6, $7, $8)
-         RETURNING id`,
-        [title, content || '', JSON.stringify({ type }), tags || [], req.user!.userId, source, status,
-         status === 'published' ? new Date().toISOString() : null]
-      )
-
-      await pool.query(
-        `INSERT INTO review_logs (content_id, action, from_status, to_status, operator_type, reason)
-         VALUES ($1, $2, 'pending', $3, 'auto', $4)`,
-        [item.id, status === 'pending' ? 'escalate' : status === 'rejected' ? 'auto_reject' : 'auto_approve', status, result.reason || '自动审核通过']
-      )
-
-      const { rows: [created] } = await pool.query(
-        `SELECT ${ITEM_SELECT}, ${AUTHOR_SELECT} AS author
-         FROM contents c JOIN users u ON c.author_id = u.id WHERE c.id = $1`, [item.id]
-      )
-      res.json(created)
-      return
-    }
-
-    const { rows: [item] } = await pool.query(
-      `INSERT INTO contents (content_type, title, body, extra, tags, author_id, source, status, published_at)
-       VALUES ('collaboration', $1, $2, $3, $4, $5, $6, $7, $8)
-       RETURNING id`,
-      [title, content || '', JSON.stringify({ type }), tags || [], req.user!.userId, source, status, new Date().toISOString()]
-    )
-
-    const { rows: [created] } = await pool.query(
-      `SELECT ${ITEM_SELECT}, ${AUTHOR_SELECT} AS author
-       FROM contents c JOIN users u ON c.author_id = u.id WHERE c.id = $1`, [item.id]
-    )
-    res.json(created)
+    res.json(item)
   } catch (err) {
     console.error('POST /api/collaboration error:', err)
     res.status(500).json({ error: '发布协作失败' })
@@ -79,12 +46,18 @@ collaborationRouter.post('/', authenticate, async (req, res) => {
 })
 
 // Get collaboration list
-collaborationRouter.get('/', async (req, res) => {
+collaborationRouter.get('/', optionalAuth, async (req, res) => {
   try {
     const { type, search, sort = 'newest', time = 'all' } = req.query as Record<string, string>
     const params: unknown[] = []
 
-    let where = "AND c.content_type = 'collaboration' AND c.status = 'published'"
+    let where = "AND c.content_type = 'collaboration' AND (c.status = 'published'"
+
+    if (req.user?.userId) {
+      params.push(req.user.userId)
+      where += ` OR ((c.status = 'hidden' OR c.status = 'appealing') AND c.author_id = $${params.length})`
+    }
+    where += ')'
 
     if (type && type !== 'all') {
       params.push(type)
@@ -95,22 +68,10 @@ collaborationRouter.get('/', async (req, res) => {
       where += ` AND (c.title ILIKE $${params.length} OR array_to_string(c.tags, ',') ILIKE $${params.length})`
     }
 
-    let timeSql = ''
-    switch (time) {
-      case 'today': timeSql = "AND c.created_at >= CURRENT_DATE"; break
-      case 'week': timeSql = "AND c.created_at >= CURRENT_DATE - INTERVAL '7 days'"; break
-      case 'month': timeSql = "AND c.created_at >= CURRENT_DATE - INTERVAL '30 days'"; break
-      case '3months': timeSql = "AND c.created_at >= CURRENT_DATE - INTERVAL '90 days'"; break
-    }
-
-    let orderBy = 'ORDER BY c.created_at DESC'
-    if (sort === 'hotness') orderBy = 'ORDER BY c.hotness DESC'
-    else if (sort === 'oldest') orderBy = 'ORDER BY c.created_at ASC'
-
     const sql = `
       SELECT ${ITEM_SELECT}, ${AUTHOR_SELECT} AS author
       FROM contents c JOIN users u ON c.author_id = u.id
-      WHERE 1=1 ${where} ${timeSql} ${orderBy}
+      WHERE 1=1 ${where} ${timeFilter(time)} ${sortClause(sort)}
       LIMIT 50
     `
     const { rows } = await pool.query(sql, params)
@@ -195,10 +156,18 @@ collaborationRouter.get('/:id', optionalAuth, async (req, res) => {
     if (rows.length === 0) { res.status(404).json({ error: '未找到' }); return }
 
     const item = rows[0]
-    if (item.status === 'hidden') {
+    if (item.status === 'deleted') { res.status(404).json({ error: '未找到' }); return }
+    if (item.status === 'hidden' || item.status === 'appealing') {
       const isAuthor = req.user?.userId === item.author?.id
       const isAdmin = req.user?.role === 'admin'
       if (!isAuthor && !isAdmin) { res.status(404).json({ error: '未找到' }); return }
+
+      const { rows: logs } = await pool.query(
+        `SELECT action, reason, operator_type AS "operatorType", created_at AS "createdAt"
+         FROM review_logs WHERE content_id = $1 ORDER BY created_at DESC LIMIT 5`,
+        [id]
+      )
+      item.reviewLogs = logs
     }
 
     pool.query('UPDATE contents SET views_count = views_count + 1 WHERE id = $1', [id]).catch(() => {})
@@ -230,55 +199,31 @@ collaborationRouter.get('/:id', optionalAuth, async (req, res) => {
 
 // Apply for a collaboration
 collaborationRouter.post('/:id/apply', authenticate, async (req, res) => {
-  const client = await pool.connect()
   try {
     const { id } = req.params
     const { message } = req.body
-    const userId = req.user!.userId
 
-    await client.query('BEGIN')
-
-    const { rows: [content] } = await client.query(
-      "SELECT id, author_id, status FROM contents WHERE id = $1 AND content_type = 'collaboration' FOR UPDATE",
-      [id]
-    )
-    if (!content) { await client.query('ROLLBACK'); res.status(404).json({ error: '协作需求不存在' }); return }
-    if (content.author_id === userId) { await client.query('ROLLBACK'); res.status(400).json({ error: '不能申请自己的需求' }); return }
-    if (content.status !== 'published') { await client.query('ROLLBACK'); res.status(400).json({ error: '该需求已关闭' }); return }
-
-    try {
-      const { rows: [app] } = await client.query(
-        `INSERT INTO collaboration_applications (request_id, applicant_id, message)
-         VALUES ($1, $2, $3) RETURNING *`,
-        [id, userId, message || '']
-      )
-
-      await client.query('COMMIT')
-
-      // Notify publisher (fire-and-forget outside transaction)
-      pool.query(`SELECT author_id FROM contents WHERE id = $1`, [id])
-        .then(({ rows: [c] }) => {
-          if (c) pool.query(
-            `INSERT INTO notifications (user_id, type, from_user_id, message, link)
-             VALUES ($1, 'new_application', $2, $3, $4)`,
-            [c.author_id, userId, '有人申请了你的协作需求', `/collaboration/${id}`]
-          ).catch(() => {})
-        }).catch(() => {})
-
-      res.json(app)
-    } catch (err: any) {
-      await client.query('ROLLBACK')
-      if (err?.code === '23505') {
-        res.status(409).json({ error: '您已申请过该需求' })
-        return
-      }
-      throw err
+    const app = await createApplication(id, message || '', req.user!.userId)
+    res.json(app)
+  } catch (err: any) {
+    if (err.statusCode === 404) {
+      res.status(404).json({ error: err.message })
+      return
     }
-  } catch (err) {
+    if (err.statusCode === 400) {
+      res.status(400).json({ error: err.message })
+      return
+    }
+    if (err.statusCode === 422) {
+      res.status(422).json({ error: err.message })
+      return
+    }
+    if (err.statusCode === 409) {
+      res.status(409).json({ error: err.message })
+      return
+    }
     console.error('POST /api/collaboration/:id/apply error:', err)
     res.status(500).json({ error: '申请失败' })
-  } finally {
-    client.release()
   }
 })
 
@@ -342,12 +287,13 @@ collaborationRouter.put('/applications/:id', authenticate, async (req, res) => {
         [id]
       )
 
-      // Notify rejected applicant
-      pool.query(
-        `INSERT INTO notifications (user_id, type, from_user_id, message, link)
-         VALUES ($1, 'application_rejected', $2, $3, $4)`,
-        [app.applicant_id, req.user!.userId, '你的申请未被接受', `/collaboration/${app.request_id}`]
-      ).catch(() => {})
+      createNotification({
+        userId: app.applicant_id,
+        type: 'application_rejected',
+        fromUserId: req.user!.userId,
+        message: '你的申请未被接受',
+        link: `/collaboration/${app.request_id}`,
+      })
 
       res.json({ ok: true, action: 'rejected' })
       return
@@ -397,12 +343,12 @@ collaborationRouter.put('/applications/:id', authenticate, async (req, res) => {
 
       await client.query('COMMIT')
 
-      // Create notification for accepted applicant
-      await pool.query(
-        `INSERT INTO notifications (user_id, type, message, link)
-         VALUES ($1, 'collaboration_accepted', $2, $3)`,
-        [app.applicant_id, '您的申请已被接受', `/collaboration/${app.request_id}`]
-      ).catch(() => {})
+      createNotification({
+        userId: app.applicant_id,
+        type: 'collaboration_accepted',
+        message: '您的申请已被接受',
+        link: `/collaboration/${app.request_id}`,
+      })
 
       res.json({ ok: true, action: 'accepted' })
     }

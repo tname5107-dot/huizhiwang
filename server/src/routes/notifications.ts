@@ -68,3 +68,22 @@ notificationsRouter.post('/read-all', authenticate, async (req, res) => {
     res.status(500).json({ error: '操作失败' })
   }
 })
+
+notificationsRouter.post('/', authenticate, async (req, res) => {
+  try {
+    const { type, message, link, userId } = req.body
+    if (!type || !message || !userId) {
+      res.status(400).json({ error: 'type, message, userId 为必填项' })
+      return
+    }
+    const { rows: [notification] } = await pool.query(
+      `INSERT INTO notifications (user_id, type, message, link)
+       VALUES ($1, $2, $3, $4) RETURNING id, type, message, read, link, created_at AS "createdAt"`,
+      [userId, type, message, link || null]
+    )
+    res.json(notification)
+  } catch (err) {
+    console.error('POST /api/notifications error:', err)
+    res.status(500).json({ error: '创建通知失败' })
+  }
+})

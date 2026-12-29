@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>汇知网 - 思想起源时空之旅</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#0a0a0f;color:#fff;overflow:hidden;height:100vh}
+    #canvas-container{position:fixed;top:0;left:0;width:100%;height:100%;z-index:1}
+
+    /* 加载器 */
+    .loader{position:fixed;top:0;left:0;width:100%;height:100%;background:#0a0a0f;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s ease}
+    .loader.hidden{opacity:0;pointer-events:none}
+    .loader-spinner{width:40px;height:40px;border:2px solid rgba(59,130,246,.2);border-top-color:#3b82f6;border-radius:50%;animation:spin 1s linear infinite}
+    .loader-text{margin-top:16px;font-size:13px;color:#666;letter-spacing:2px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* 顶部 */
+    .header{position:fixed;top:0;left:0;right:0;z-index:10;padding:24px 40px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(10,10,15,.92) 0%,transparent 100%);pointer-events:none}
+    .header>*{pointer-events:auto}
+    .logo{font-size:20px;font-weight:700;letter-spacing:2px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .subtitle{font-size:13px;color:#666;margin-top:4px;letter-spacing:1px}
+    .header-actions{display:flex;gap:12px;align-items:center}
+    .back-btn{display:none;padding:8px 20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:20px;color:#b0b0c0;font-size:13px;cursor:pointer;transition:all .3s ease;backdrop-filter:blur(10px)}
+    .back-btn:hover{background:rgba(59,130,246,.15);border-color:rgba(59,130,246,.4);color:#3b82f6}
+    .back-btn.visible{display:block}
+
+    /* 提示 */
+    .hint{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;text-align:center;pointer-events:none;transition:opacity .6s ease}
+    .hint.hidden{opacity:0}
+    .hint-text{font-size:14px;color:rgba(255,255,255,.35);letter-spacing:3px;animation:pulse 3s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:.35}50%{opacity:.7}}
+
+    /* 区域选择器 */
+    .region-selector{position:fixed;top:50%;left:30px;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;transition:all .6s ease}
+    .region-selector.active{opacity:1;pointer-events:auto}
+    .region-btn{padding:10px 16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;color:#888;font-size:12px;cursor:pointer;transition:all .3s ease;text-align:left;min-width:100px;letter-spacing:1px}
+    .region-btn:hover,.region-btn.active{background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.3);color:#3b82f6}
+    .region-btn .region-icon{margin-right:6px}
+
+    /* 时期标题 */
+    .era-title{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:10;text-align:center;opacity:0;pointer-events:none;transition:all .6s ease}
+    .era-title.active{opacity:1}
+    .era-name{font-size:28px;font-weight:700;background:linear-gradient(135deg,#3b82f6,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:4px}
+    .era-years{font-size:14px;color:#666;margin-top:4px;letter-spacing:2px}
+    .era-desc{font-size:13px;color:#888;margin-top:8px;max-width:500px;line-height:1.6}
+
+    /* 时间轴 */
+    .timeline-container{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);z-index:10;width:80%;max-width:900px;opacity:0;pointer-events:none;transition:all .6s ease}
+    .timeline-container.active{opacity:1;pointer-events:auto}
+    .timeline-label{text-align:center;font-size:12px;color:#666;margin-bottom:12px;letter-spacing:2px}
+    .timeline-track{position:relative;height:4px;background:rgba(255,255,255,.08);border-radius:2px;cursor:pointer}
+    .timeline-progress{position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg,#3b82f6,#8b5cf6);border-radius:2px;transition:width .3s ease;width:0%}
+    .timeline-thumb{position:absolute;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;background:#3b82f6;border-radius:50%;box-shadow:0 0 12px rgba(59,130,246,.5);cursor:grab;transition:box-shadow .3s ease;left:0%}
+    .timeline-thumb:hover{box-shadow:0 0 20px rgba(59,130,246,.8)}
+    .timeline-thumb:active{cursor:grabbing}
+    .timeline-marks{display:flex;justify-content:space-between;margin-top:12px;padding:0 8px}
+    .timeline-mark{font-size:11px;color:#555;cursor:pointer;transition:color .3s ease;text-align:center;white-space:nowrap}
+    .timeline-mark:hover,.timeline-mark.active{color:#3b82f6}
+
+    /* 地点标签 */
+    .location-label{position:fixed;z-index:5;pointer-events:auto;transform:translate(-50%,-100%);transition:opacity .3s ease}
+    .location-label.hidden{opacity:0}
+    .location-label-content{background:rgba(15,15,25,.92);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 14px;backdrop-filter:blur(10px);white-space:nowrap;cursor:pointer;transition:all .3s ease}
+    .location-label-content:hover{border-color:rgba(59,130,246,.4);background:rgba(59,130,246,.08)}
+    .location-label-name{font-size:13px;font-weight:600;color:#fff}
+    .location-label-detail{font-size:11px;color:#888;margin-top:2px}
+    .location-dot{width:8px;height:8px;border-radius:50%;margin:4px auto 0;box-shadow:0 0 8px currentColor}
+
+    /* 人物面板 */
+    .person-panel{position:fixed;right:-420px;top:0;width:400px;height:100%;background:rgba(15,15,25,.95);backdrop-filter:blur(20px);border-left:1px solid rgba(255,255,255,.06);z-index:20;padding:32px;overflow-y:auto;transition:right .5s cubic-bezier(.4,0,.2,1)}
+    .person-panel.open{right:0}
+    .panel-close{position:absolute;top:20px;right:20px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#999;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .3s ease}
+    .panel-close:hover{background:rgba(255,255,255,.1);color:#fff}
+    .panel-location{font-size:12px;color:#3b82f6;letter-spacing:2px;margin-bottom:8px}
+    .panel-title{font-size:24px;font-weight:700;margin-bottom:4px}
+    .panel-years{font-size:13px;color:#666;margin-bottom:24px}
+    .panel-divider{height:1px;background:rgba(255,255,255,.08);margin:20px 0}
+    .panel-section-title{font-size:12px;color:#666;letter-spacing:2px;margin-bottom:12px}
+    .person-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:16px;margin-bottom:12px;cursor:pointer;transition:all .3s ease}
+    .person-card:hover{background:rgba(255,255,255,.06);border-color:rgba(59,130,246,.3);transform:translateX(-4px)}
+    .person-card-header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+    .person-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
+    .person-info h4{font-size:15px;font-weight:600}
+    .person-info span{font-size:11px;color:#666}
+    .person-desc{font-size:13px;color:#999;line-height:1.6}
+    .person-tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+    .tag{font-size:11px;padding:3px 10px;border-radius:10px;background:rgba(59,130,246,.1);color:#3b82f6;border:1px solid rgba(59,130,246,.2)}
+
+    /* 星空背景 */
+    .stars{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+    .star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:twinkle var(--dur) ease-in-out infinite}
+    @keyframes twinkle{0%,100%{opacity:.2}50%{opacity:.8}}
+
+    /* 滚动条 */
+    .person-panel::-webkit-scrollbar{width:4px}
+    .person-panel::-webkit-scrollbar-track{background:transparent}
+    .person-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+  </style>
+</head>
+<body>
+
+  <div class="stars" id="stars"></div>
+
+  <div class="loader" id="loader">
+    <div class="loader-spinner"></div>
+    <div class="loader-text">正在构建思想宇宙...</div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <div class="header">
+    <div>
+      <div class="logo">汇知网</div>
+      <div class="subtitle">思想起源时空之旅</div>
+    </div>
+    <div class="header-actions">
+      <button class="back-btn" id="backBtn" onclick="resetView()">← 返回全球视图</button>
+    </div>
+  </div>
+
+  <div class="hint" id="hint">
+    <div class="hint-text">点击地球上的任意区域，探索思想起源</div>
+  </div>
+
+  <div class="region-selector" id="regionSelector"></div>
+
+  <div class="era-title" id="eraTitle">
+    <div class="era-name" id="eraName"></div>
+    <div class="era-years" id="eraYears"></div>
+    <div class="era-desc" id="eraDesc"></div>
+  </div>
+
+  <div class="timeline-container" id="timeline">
+    <div class="timeline-label" id="timelineLabel">拖动时间轴穿越历史</div>
+    <div class="timeline-track" id="timelineTrack">
+      <div class="timeline-progress" id="timelineProgress"></div>
+      <div class="timeline-thumb" id="timelineThumb"></div>
+    </div>
+    <div class="timeline-marks" id="timelineMarks"></div>
+  </div>
+
+  <div class="person-panel" id="personPanel">
+    <button class="panel-close" onclick="closePanel()">×</button>
+    <div class="panel-location" id="panelLocation"></div>
+    <div class="panel-title" id="panelTitle"></div>
+    <div class="panel-years" id="panelYears"></div>
+    <div class="panel-divider"></div>
+    <div class="panel-section-title">代表人物</div>
+    <div id="panelPeople"></div>
+  </div>
+
+<script>
+// ============================================================
+//  数据层 —— 全球六大区域，每个区域含多个时期、每个时期含多个地点
+// ============================================================
+
+const EARTH_TEX_URL = 'https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg';
+
+const regions = {
+  asia: {
+    name: '亚洲',
+    icon: '🌏',
+    center: { lat: 35, lon: 105 },
+    camera: { x: 3, y: 3, z: 10 },
+    eras: [
+      {
+        name: '春秋战国', years: '前770 - 前221', desc: '百家争鸣，中国思想史上最辉煌的时代',
+        locations: [
+          { name: '曲阜', region: '山东', lat: 35.6, lon: 116.9, school: '儒家', color: '#ef4444',
+            people: [
+              { name: '孔子', years: '前551-前479', desc: '儒家创始人，提倡仁、礼、中庸之道，其思想影响东亚文明两千余年。', tags: ['儒家','仁','礼'] },
+              { name: '孟子', years: '前372-前289', desc: '儒家亚圣，主张性善论，提出"民为贵，社稷次之，君为轻"。', tags: ['儒家','性善论'] }
+            ]},
+          { name: '鹿邑', region: '河南', lat: 33.8, lon: 115.4, school: '道家', color: '#3b82f6',
+            people: [
+              { name: '老子', years: '约前6世纪', desc: '道家创始人，著《道德经》，主张道法自然、无为而治。', tags: ['道家','道德经','无为'] },
+              { name: '庄子', years: '约前369-前286', desc: '道家代表人物，主张逍遥游、齐物论，追求精神自由。', tags: ['道家','逍遥','齐物'] }
+            ]},
+          { name: '滕州', region: '山东', lat: 35.1, lon: 117.1, school: '墨家', color: '#f97316',
+            people: [
+              { name: '墨子', years: '约前468-前376', desc: '墨家创始人，主张兼爱、非攻、尚贤、节用，是中国最早的逻辑学家。', tags: ['墨家','兼爱','非攻'] }
+            ]},
+          { name: '商丘', region: '河南', lat: 34.4, lon: 115.6, school: '名家', color: '#a855f7',
+            people: [
+              { name: '惠施', years: '约前370-前310', desc: '名家代表人物，提出"合同异"思想，擅长逻辑辩论。', tags: ['名家','合同异'] }
+            ]}
+        ]
+      },
+      {
+        name: '秦汉', years: '前221 - 220', desc: '大一统帝国建立，儒学正统化，经学兴起',
+        locations: [
+          { name: '咸阳', region: '陕西', lat: 34.3, lon: 108.7, school: '法家实践', color: '#dc2626',
+            people: [
+              { name: '韩非', years: '约前280-前233', desc: '法家集大成者，主张法、术、势结合治国。', tags: ['法家','法治'] },
+              { name: '李斯', years: '前284-前208', desc: '秦朝丞相，推行郡县制，统一文字度量衡。', tags: ['法家','统一'] }
+            ]},
+          { name: '洛阳', region: '河南', lat: 34.6, lon: 112.4, school: '经学', color: '#eab308',
+            people: [
+              { name: '董仲舒', years: '前179-前104', desc: '提出"罢黜百家，独尊儒术"，建立天人感应理论。', tags: ['儒学','天人感应'] },
+              { name: '班固', years: '32-92', desc: '著《汉书》，奠定正史体例。', tags: ['史学','汉书'] }
+            ]}
+        ]
+      },
+      {
+        name: '魏晋南北朝', years: '220 - 589', desc: '玄学兴起，佛学东传，多元思想交融碰撞',
+        locations: [
+          { name: '洛阳', region: '河南', lat: 34.6, lon: 112.4, school: '玄学', color: '#8b5cf6',
+            people: [
+              { name: '王弼', years: '226-249', desc: '玄学创始人之一，以老庄思想解释《周易》。', tags: ['玄学','周易'] },
+              { name: '阮籍', years: '210-263', desc: '竹林七贤之一，以诗酒表达对礼法的反抗。', tags: ['玄学','竹林七贤'] }
+            ]},
+          { name: '庐山', region: '江西', lat: 29.5, lon: 115.9, school: '净土宗', color: '#14b8a6',
+            people: [
+              { name: '慧远', years: '334-416', desc: '净土宗初祖，在庐山建东林寺，结白莲社。', tags: ['佛教','净土宗'] }
+            ]},
+          { name: '南京', region: '江苏', lat: 32.0, lon: 118.7, school: '南朝佛学', color: '#06b6d4',
+            people: [
+              { name: '僧祐', years: '445-518', desc: '南朝律学大师，编《弘明集》捍卫佛教。', tags: ['佛教','律学'] }
+            ]}
+        ]
+      },
+      {
+        name: '隋唐', years: '581 - 907', desc: '三教并立，佛学鼎盛，文化开放包容',
+        locations: [
+          { name: '西安', region: '陕西', lat: 34.3, lon: 108.9, school: '唯识宗/华严宗', color: '#6366f1',
+            people: [
+              { name: '玄奘', years: '602-664', desc: '西行取经，译经千卷，创立法相唯识宗。', tags: ['佛教','唯识宗'] },
+              { name: '窥基', years: '632-682', desc: '玄奘弟子，被尊为"百部疏主"。', tags: ['佛教','唯识宗'] }
+            ]},
+          { name: '荆州', region: '湖北', lat: 30.3, lon: 112.2, school: '天台宗', color: '#ec4899',
+            people: [
+              { name: '智顗', years: '538-597', desc: '天台宗创始人，被尊为"东土小释迦"。', tags: ['佛教','天台宗'] }
+            ]}
+        ]
+      },
+      {
+        name: '宋元', years: '960 - 1368', desc: '理学兴起，儒释道三教合流',
+        locations: [
+          { name: '洛阳', region: '河南', lat: 34.6, lon: 112.4, school: '程朱理学', color: '#3b82f6',
+            people: [
+              { name: '程颢', years: '1032-1085', desc: '北宋理学奠基人，提出"仁者浑然与物同体"。', tags: ['理学','程朱'] },
+              { name: '程颐', years: '1033-1107', desc: '程颢之弟，提出"存天理，灭人欲"。', tags: ['理学','程朱'] }
+            ]},
+          { name: '婺源', region: '江西', lat: 29.2, lon: 117.8, school: '朱子学', color: '#8b5cf6',
+            people: [
+              { name: '朱熹', years: '1130-1200', desc: '理学集大成者，著《四书章句集注》，影响东亚数百年。', tags: ['理学','朱子学'] }
+            ]},
+          { name: '余姚', region: '浙江', lat: 30.0, lon: 121.5, school: '心学', color: '#ef4444',
+            people: [
+              { name: '王阳明', years: '1472-1529', desc: '心学集大成者，提出"致良知""知行合一"。', tags: ['心学','知行合一'] }
+            ]},
+          { name: '眉山', region: '四川', lat: 30.0, lon: 103.8, school: '蜀学', color: '#f97316',
+            people: [
+              { name: '苏轼', years: '1037-1101', desc: '北宋文坛领袖，"唐宋八大家"之一。', tags: ['文学','蜀学'] }
+            ]}
+        ]
+      },
+      {
+        name: '明清', years: '1368 - 1912', desc: '心学传播，实学兴起，西学东渐',
+        locations: [
+          { name: '绍兴', region: '浙江', lat: 30.0, lon: 120.5, school: '蕺山学派', color: '#ec4899',
+            people: [
+              { name: '刘宗周', years: '1578-1645', desc: '明末心学大家，创"蕺山学派"。', tags: ['心学','蕺山学派'] }
+            ]},
+          { name: '昆山', region: '江苏', lat: 31.3, lon: 120.9, school: '实学', color: '#14b8a6',
+            people: [
+              { name: '顾炎武', years: '1613-1682', desc: '明末清初思想家，主张"经世致用""天下兴亡，匹夫有责"。', tags: ['实学','经世致用'] }
+            ]},
+          { name: '衡阳', region: '湖南', lat: 26.9, lon: 112.6, school: '船山学', color: '#a855f7',
+            people: [
+              { name: '王夫之', years: '1619-1692', desc: '明末清初三大思想家之一，著《船山遗书》。', tags: ['船山学','气学'] }
+            ]},
+          { name: '合肥', region: '安徽', lat: 31.8, lon: 117.2, school: '朴学', color: '#eab308',
+            people: [
+              { name: '戴震', years: '1724-1777', desc: '清代朴学大师，主张"理存于欲"。', tags: ['朴学','考据'] }
+            ]}
+        ]
+      }
+    ]
+  },
+
+  europe: {
+    name: '欧洲',
+    icon: '🌍',
+    center: { lat: 48, lon: 15 },
+    camera: { x: -6, y: 4, z: 10 },
+    eras: [
+      {
+        name: '古希腊', years: '前800 - 前146', desc: '西方哲学的起源，理性思辨的光芒',
+        locations: [
+          { name: '雅典', region: '希腊', lat: 37.97, lon: 23.72, school: '古典哲学', color: '#06b6d4',
+            people: [
+              { name: '苏格拉底', years: '前469-前399', desc: '西方哲学之父，以问答法（产婆术）追求真理。', tags: ['哲学','辩证法'] },
+              { name: '柏拉图', years: '前428-前348', desc: '创立学园，提出理念论，著《理想国》。', tags: ['哲学','理念论'] },
+              { name: '亚里士多德', years: '前384-前322', desc: '百科全书式学者，创立逻辑学，系统化自然哲学。', tags: ['哲学','逻辑学'] }
+            ]},
+          { name: '以弗所', region: '土耳其', lat: 37.95, lon: 27.36, school: '前苏格拉底', color: '#22c55e',
+            people: [
+              { name: '赫拉克利特', years: '约前535-前475', desc: '提出"万物皆流""逻各斯"思想。', tags: ['哲学','辩证法'] }
+            ]},
+          { name: '萨摩斯', region: '希腊', lat: 37.75, lon: 26.87, school: '毕达哥拉斯学派', color: '#a855f7',
+            people: [
+              { name: '毕达哥拉斯', years: '约前570-前495', desc: '提出"万物皆数"，毕达哥拉斯定理，数学与哲学的先驱。', tags: ['数学','哲学'] }
+            ]}
+        ]
+      },
+      {
+        name: '古罗马', years: '前753 - 476', desc: '从共和国到帝国，法律与政治哲学的奠基',
+        locations: [
+          { name: '罗马', region: '意大利', lat: 41.9, lon: 12.5, school: '斯多葛/法理学', color: '#f97316',
+            people: [
+              { name: '西塞罗', years: '前106-前43', desc: '罗马共和国最伟大的演说家，斯多葛哲学实践者。', tags: ['哲学','修辞学'] },
+              { name: '塞涅卡', years: '前4-65', desc: '罗马斯多葛哲学家，主张理性控制情感。', tags: ['斯多葛','伦理学'] },
+              { name: '马可·奥勒留', years: '121-180', desc: '罗马皇帝兼哲学家，著《沉思录》。', tags: ['斯多葛','沉思录'] }
+            ]}
+        ]
+      },
+      {
+        name: '中世纪', years: '500 - 1500', desc: '经院哲学鼎盛，信仰与理性的辩证',
+        locations: [
+          { name: '阿奎诺', region: '意大利', lat: 41.34, lon: 13.42, school: '经院哲学', color: '#eab308',
+            people: [
+              { name: '托马斯·阿奎那', years: '1225-1274', desc: '经院哲学集大成者，融合亚里士多德与基督教神学。', tags: ['经院哲学','神学'] }
+            ]},
+          { name: '巴黎', region: '法国', lat: 48.85, lon: 2.35, school: '大学传统', color: '#3b82f6',
+            people: [
+              { name: '阿伯拉尔', years: '1079-1142', desc: '中世纪最著名的逻辑学家和神学家。', tags: ['逻辑学','共相之争'] }
+            ]}
+        ]
+      },
+      {
+        name: '文艺复兴', years: '1400 - 1600', desc: '人文主义觉醒，科学革命的序幕',
+        locations: [
+          { name: '佛罗伦萨', region: '意大利', lat: 43.77, lon: 11.25, school: '人文主义', color: '#ec4899',
+            people: [
+              { name: '马基雅维利', years: '1469-1527', desc: '政治哲学之父，著《君主论》。', tags: ['政治哲学','君主论'] },
+              { name: '但丁', years: '1265-1321', desc: '文艺复兴先驱，著《神曲》。', tags: ['文学','神曲'] }
+            ]},
+          { name: '伍尔索普', region: '英国', lat: 52.64, lon: -0.64, school: '科学革命', color: '#14b8a6',
+            people: [
+              { name: '牛顿', years: '1643-1727', desc: '经典力学奠基人，万有引力、微积分、光学三重贡献。', tags: ['物理学','数学','微积分'] }
+            ]},
+          { name: '华沙', region: '波兰', lat: 52.23, lon: 21.0, school: '天文学', color: '#8b5cf6',
+            people: [
+              { name: '哥白尼', years: '1473-1543', desc: '日心说创始人，彻底改变了人类宇宙观。', tags: ['天文学','日心说'] }
+            ]}
+        ]
+      },
+      {
+        name: '启蒙运动', years: '1685 - 1815', desc: '理性之光普照，现代民主与科学思想奠基',
+        locations: [
+          { name: '柯尼斯堡', region: '普鲁士', lat: 54.71, lon: 20.45, school: '德国古典哲学', color: '#ef4444',
+            people: [
+              { name: '康德', years: '1724-1804', desc: '批判哲学创始人，著三大批判，提出"绝对命令"。', tags: ['哲学','批判哲学'] }
+            ]},
+          { name: '巴黎', region: '法国', lat: 48.85, lon: 2.35, school: '法国启蒙运动', color: '#3b82f6',
+            people: [
+              { name: '卢梭', years: '1712-1778', desc: '社会契约论创始人，主张"人生而自由，却无往不在枷锁之中"。', tags: ['政治哲学','社会契约'] },
+              { name: '伏尔泰', years: '1694-1778', desc: '启蒙运动领袖，捍卫言论自由与宗教宽容。', tags: ['启蒙运动','自由'] },
+              { name: '笛卡尔', years: '1596-1650', desc: '近代哲学之父，"我思故我在"。', tags: ['哲学','理性主义'] }
+            ]},
+          { name: '伦敦', region: '英国', lat: 51.51, lon: -0.13, school: '英国经验主义', color: '#22c55e',
+            people: [
+              { name: '洛克', years: '1632-1704', desc: '经验主义奠基人，著《人类理解论》，提出"白板说"。', tags: ['哲学','经验主义'] },
+              { name: '休谟', years: '1711-1776', desc: '怀疑论哲学家，挑战因果关系。', tags: ['哲学','怀疑论'] },
+              { name: '亚当·斯密', years: '1723-1790', desc: '经济学之父，著《国富论》。', tags: ['经济学','自由主义'] }
+            ]},
+          { name: '法兰克福', region: '德国', lat: 50.11, lon: 8.68, school: '德国唯心主义', color: '#f97316',
+            people: [
+              { name: '黑格尔', years: '1770-1831', desc: '德国古典哲学集大成者，提出辩证法体系。', tags: ['哲学','辩证法'] },
+              { name: '歌德', years: '1749-1832', desc: '德国文学巨匠，著《浮士德》。', tags: ['文学','浮士德'] }
+            ]}
+        ]
+      }
+    ]
+  },
+
+  middleEast: {
+    name: '中东', icon: '🕌',
+    center: { lat: 30, lon: 45 },
+    camera: { x: 0, y: 2, z: 12 },
+    eras: [
+      {
+        name: '古代近东', years: '前3500 - 前500', desc: '人类文明的摇篮，文字、法律与宗教的起源',
+        locations: [
+          { name: '巴比伦', region: '伊拉克', lat: 32.54, lon: 44.42, school: '巴比伦智慧', color: '#eab308',
+            people: [
+              { name: '汉谟拉比', years: '约前1810-前1750', desc: '制定《汉谟拉比法典》，人类最早的成文法之一。', tags: ['法律','法典'] }
+            ]},
+          { name: '耶路撒冷', region: '以色列', lat: 31.78, lon: 35.22, school: '犹太教/基督教', color: '#f97316',
+            people: [
+              { name: '耶稣', years: '约前4-30/33', desc: '基督教创始人，其教义深刻影响了西方文明。', tags: ['宗教','基督教'] }
+            ]},
+          { name: '波斯', region: '伊朗', lat: 29.93, lon: 52.89, school: '琐罗亚斯德教', color: '#ef4444',
+            people: [
+              { name: '琐罗亚斯德', years: '约前1500-前1000', desc: '琐罗亚斯德教创始人，提出善恶二元论。', tags: ['宗教','二元论'] }
+            ]}
+        ]
+      },
+      {
+        name: '伊斯兰黄金时代', years: '750 - 1258', desc: '科学、数学、哲学的空前繁荣',
+        locations: [
+          { name: '巴格达', region: '伊拉克', lat: 33.31, lon: 44.37, school: '伊斯兰哲学', color: '#22c55e',
+            people: [
+              { name: '伊本·西那', years: '980-1037', desc: '伊斯兰哲学与医学巨匠，著《医典》影响欧洲数百年。', tags: ['哲学','医学'] },
+              { name: '花剌子密', years: '约780-850', desc: '代数学之父，传播印度-阿拉伯数字。', tags: ['数学','代数'] }
+            ]},
+          { name: '科尔多瓦', region: '西班牙', lat: 37.89, lon: -3.88, school: '安达卢斯', color: '#8b5cf6',
+            people: [
+              { name: '伊本·鲁世德', years: '1126-1198', desc: '亚里士多德著作的注释者，"拉丁阿威罗伊"。', tags: ['哲学','亚里士多德'] }
+            ]}
+        ]
+      }
+    ]
+  },
+
+  africa: {
+    name: '非洲', icon: '🌍',
+    center: { lat: 5, lon: 25 },
+    camera: { x: 0, y: 1, z: 12 },
+    eras: [
+      {
+        name: '古埃及', years: '前3100 - 前30', desc: '尼罗河畔的智慧，几何学、医学与精神的探索',
+        locations: [
+          { name: '亚历山大', region: '埃及', lat: 31.2, lon: 29.9, school: '希腊化哲学', color: '#06b6d4',
+            people: [
+              { name: '欧几里得', years: '约前330-前275', desc: '几何学之父，著《几何原本》。', tags: ['数学','几何学'] },
+              { name: '托勒密', years: '约100-170', desc: '天文学家，地心说体系集大成者。', tags: ['天文学','地心说'] }
+            ]},
+          { name: '底比斯', region: '埃及', lat: 25.69, lon: 32.64, school: '古埃及智慧', color: '#eab308',
+            people: [
+              { name: '伊姆霍特普', years: '约前2650-前2600', desc: '最早的已知建筑师和医生。', tags: ['建筑','医学'] }
+            ]}
+        ]
+      },
+      {
+        name: '北非哲学', years: '200 - 1200', desc: '地中海与撒哈拉之间的思想桥梁',
+        locations: [
+          { name: '希波', region: '阿尔及利亚', lat: 36.9, lon: 7.77, school: '基督教哲学', color: '#ef4444',
+            people: [
+              { name: '奥古斯丁', years: '354-430', desc: '基督教最伟大的教父哲学家，著《忏悔录》《上帝之城》。', tags: ['哲学','神学'] }
+            ]}
+        ]
+      }
+    ]
+  },
+
+  americas: {
+    name: '美洲', icon: '🌎',
+    center: { lat: 20, lon: -100 },
+    camera: { x: -12, y: 3, z: 10 },
+    eras: [
+      {
+        name: '前哥伦布时期', years: '前2000 - 1492', desc: '玛雅天文、阿兹特克律法、印加社会智慧',
+        locations: [
+          { name: '特奥蒂瓦坎', region: '墨西哥', lat: 19.69, lon: -98.84, school: '中美洲文明', color: '#f97316',
+            people: [
+              { name: '玛雅天文学家', years: '前1000-1500', desc: '精确的天文历法，独立发明零的概念。', tags: ['天文学','数学'] }
+            ]},
+          { name: '库斯科', region: '秘鲁', lat: -13.53, lon: -71.97, school: '印加文明', color: '#eab308',
+            people: [
+              { name: '帕查库特克', years: '约1438-1471', desc: '印加帝国最伟大的统治者，改革律法与政治制度。', tags: ['政治','律法'] }
+            ]}
+        ]
+      }
+    ]
+  },
+
+  india: {
+    name: '南亚', icon: '🕉️',
+    center: { lat: 22, lon: 80 },
+    camera: { x: 5, y: 2, z: 10 },
+    eras: [
+      {
+        name: '吠陀时期', years: '前1500 - 前500', desc: '印度哲学的源头，吠陀经典与奥义书的智慧',
+        locations: [
+          { name: '瓦拉纳西', region: '印度', lat: 25.32, lon: 83.01, school: '印度教/吠檀多', color: '#f97316',
+            people: [
+              { name: '广博仙人', years: '传说人物', desc: '传说中《摩诃婆罗多》和《吠陀经》的编纂者。', tags: ['印度教','吠陀'] }
+            ]}
+        ]
+      },
+      {
+        name: '轴心时代', years: '前600 - 前200', desc: '佛陀觉悟，耆那教兴起，多元哲学争鸣',
+        locations: [
+          { name: '菩提伽耶', region: '印度', lat: 24.70, lon: 84.99, school: '佛教', color: '#22c55e',
+            people: [
+              { name: '释迦牟尼', years: '约前563-前483', desc: '佛教创始人，在菩提树下证悟，提出四谛八正道。', tags: ['佛教','四谛'] }
+            ]},
+          { name: '那烂陀', region: '印度', lat: 25.14, lon: 85.44, school: '佛教/因明学', color: '#3b82f6',
+            people: [
+              { name: '龙树', years: '约150-250', desc: '中观学派创始人，提出"空"的哲学。', tags: ['佛教','中观'] },
+              { name: '世亲', years: '约320-400', desc: '唯识学派代表人物，著《唯识二十论》。', tags: ['佛教','唯识'] }
+            ]}
+        ]
+      },
+      {
+        name: '古典时期', years: '400 - 1200', desc: '印度教复兴，数学与天文学达到高峰',
+        locations: [
+          { name: '乌贾因', region: '印度', lat: 23.18, lon: 75.77, school: '印度数学', color: '#8b5cf6',
+            people: [
+              { name: '阿耶波多', years: '476-550', desc: '计算出圆周率近似值，提出日心说模型。', tags: ['数学','天文学'] }
+            ]},
+          { name: '比哈尔', region: '印度', lat: 25.6, lon: 85.1, school: '正理/弥曼差', color: '#a855f7',
+            people: [
+              { name: '商羯罗', years: '约788-820', desc: '不二吠檀多派集大成者，复兴印度教。', tags: ['哲学','吠檀多'] }
+            ]}
+        ]
+      }
+    ]
+  }
+};
+
+// ============================================================
+//  Three.js 场景
+// ============================================================
+
+let scene, camera, renderer, earthGroup, earthMesh, raycaster, mouse;
+let markers = [], orbitLines = [], labelElements = [];
+let currentView = 'global';
+let currentRegionKey = null;
+let currentEra = 0;
+let isAnimating = false;
+let isDragging = false;
+let dragStart = { x: 0, y: 0 };
+let earthRotationY = 0;
+let targetRotationY = 0;
+
+// 生成星空
+function createStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 150; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.setProperty('--dur', (2 + Math.random() * 4) + 's');
+    star.style.opacity = Math.random() * 0.5;
+    container.appendChild(star);
+  }
+}
+
+function latLonToVector3(lat, lon, radius) {
+  const phi = (90 - lat) * (Math.PI / 180);
+  const theta = (lon + 180) * (Math.PI / 180);
+  return new THREE.Vector3(
+    -(radius * Math.sin(phi) * Math.cos(theta)),
+    radius * Math.cos(phi),
+    radius * Math.sin(phi) * Math.sin(theta)
+  );
+}
+
+function vector3ToLatLon(v) {
+  const r = v.length();
+  const lat = 90 - (Math.acos(v.y / r) * 180 / Math.PI);
+  const lon = ((Math.atan2(v.z, -v.x) * 180 / Math.PI) - 180);
+  return { lat, lon: ((lon % 360) + 360) % 360 - 180 };
+}
+
+function init() {
+  const container = document.getElementById('canvas-container');
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0a0f);
+
+  camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.set(0, 6, 18);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.2;
+  container.appendChild(renderer.domElement);
+
+  // 光照
+  scene.add(new THREE.AmbientLight(0x404060, 1.0));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.2);
+  sun.position.set(15, 10, 15);
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight(0x3b82f6, 0.25);
+  fill.position.set(-10, -5, -10);
+  scene.add(fill);
+
+  earthGroup = new THREE.Group();
+  scene.add(earthGroup);
+
+  createEarth();
+  createOrbits();
+  buildRegionSelector();
+
+  raycaster = new THREE.Raycaster();
+  mouse = new THREE.Vector2();
+
+  window.addEventListener('resize', onResize);
+  renderer.domElement.addEventListener('mousedown', onMouseDown);
+  renderer.domElement.addEventListener('mousemove', onMouseMove);
+  renderer.domElement.addEventListener('mouseup', onMouseUp);
+  renderer.domElement.addEventListener('wheel', onWheel);
+  renderer.domElement.addEventListener('click', onClick);
+
+  createStars();
+  animate();
+
+  // 隐藏加载
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2000);
+}
+
+function createEarth() {
+  const geometry = new THREE.SphereGeometry(5, 64, 64);
+
+  // 加载真实地球纹理
+  const textureLoader = new THREE.TextureLoader();
+  const earthTexture = textureLoader.load(EARTH_TEX_URL, () => {
+    console.log('Earth texture loaded');
+  });
+
+  // fallback: 如果纹理加载失败，使用程序生成的纹理
+  earthTexture.onerror = function() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024; canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#1a2a3a'; ctx.fillRect(0, 0, 1024, 512);
+    ctx.strokeStyle = 'rgba(59,130,246,0.12)'; ctx.lineWidth = 0.5;
+    for (let i = 0; i <= 1024; i += 64) { ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,512); ctx.stroke(); }
+    for (let i = 0; i <= 512; i += 64) { ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(1024,i); ctx.stroke(); }
+    earthMesh.material.map = new THREE.CanvasTexture(canvas);
+    earthMesh.material.needsUpdate = true;
+  };
+
+  const material = new THREE.MeshStandardMaterial({
+    map: earthTexture,
+    roughness: 0.7,
+    metalness: 0.15,
+  });
+
+  earthMesh = new THREE.Mesh(geometry, material);
+  earthGroup.add(earthMesh);
+
+  // 大气层光晕
+  const atmoGeo = new THREE.SphereGeometry(5.25, 64, 64);
+  const atmoMat = new THREE.MeshBasicMaterial({
+    color: 0x4488ff,
+    transparent: true,
+    opacity: 0.06,
+    side: THREE.BackSide,
+  });
+  earthGroup.add(new THREE.Mesh(atmoGeo, atmoMat));
+
+  // 外层大气
+  const outerGeo = new THREE.SphereGeometry(5.6, 64, 64);
+  const outerMat = new THREE.MeshBasicMaterial({
+    color: 0x3b82f6,
+    transparent: true,
+    opacity: 0.02,
+    side: THREE.BackSide,
+  });
+  earthGroup.add(new THREE.Mesh(outerGeo, outerMat));
+}
+
+function createOrbits() {
+  const configs = [
+    { radius: 7, tiltX: 0.3, tiltZ: 0.15 },
+    { radius: 7.8, tiltX: -0.15, tiltZ: 0.5 },
+    { radius: 6.5, tiltX: 0.6, tiltZ: -0.25 },
+  ];
+  configs.forEach(c => {
+    const pts = [];
+    for (let i = 0; i <= 128; i++) {
+      const a = (i / 128) * Math.PI * 2;
+      pts.push(Math.cos(a) * c.radius, 0, Math.sin(a) * c.radius);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const mat = new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.1 });
+    const line = new THREE.Line(geo, mat);
+    line.rotation.x = c.tiltX; line.rotation.z = c.tiltZ;
+    earthGroup.add(line);
+    orbitLines.push(line);
+  });
+}
+
+// ============================================================
+//  区域选择器
+// ============================================================
+
+function buildRegionSelector() {
+  const el = document.getElementById('regionSelector');
+  Object.keys(regions).forEach(key => {
+    const r = regions[key];
+    const btn = document.createElement('div');
+    btn.className = 'region-btn';
+    btn.dataset.key = key;
+    btn.innerHTML = `<span class="region-icon">${r.icon}</span>${r.name}`;
+    btn.onclick = () => zoomToRegion(key);
+    el.appendChild(btn);
+  });
+}
+
+function setActiveRegionBtn(key) {
+  document.querySelectorAll('.region-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.key === key);
+  });
+}
+
+// ============================================================
+//  区域检测：根据经纬度判断点击了哪个区域
+// ============================================================
+
+function detectRegion(lat, lon) {
+  // 粗略判断：亚洲(60-150E, 0-70N), 欧洲(-10-60E, 35-72N), 中东(25-65E, 12-42N),
+  //           非洲(-20-55E, -35-37N), 美洲(-170--30E, -60-75N), 南亚(65-95E, 5-35N)
+  if (lat > 10 && lat < 75 && lon > 60 && lon < 150) return 'asia';
+  if (lat > 5 && lat < 35 && lon > 65 && lon < 95) return 'india';
+  if (lat > 35 && lat < 72 && lon > -10 && lon < 55) return 'europe';
+  if (lat > 12 && lat < 42 && lon > 25 && lon < 65) return 'middleEast';
+  if (lat > -35 && lat < 37 && lon > -20 && lon < 55) return 'africa';
+  if (lon > -170 && lon < -30 && lat > -60 && lat < 75) return 'americas';
+  return null;
+}
+
+// ============================================================
+//  视图切换
+// ============================================================
+
+function zoomToRegion(key) {
+  if (isAnimating) return;
+  const region = regions[key];
+  if (!region) return;
+  isAnimating = true;
+  currentView = 'region';
+  currentRegionKey = key;
+  currentEra = 0;
+
+  document.getElementById('hint').classList.add('hidden');
+  document.getElementById('backBtn').classList.add('visible');
+  document.getElementById('regionSelector').classList.add('active');
+  document.getElementById('timeline').classList.add('active');
+  document.getElementById('eraTitle').classList.add('active');
+  setActiveRegionBtn(key);
+
+  // 更新时间轴
+  buildTimeline(region.eras);
+
+  // 更新时期信息
+  updateEraUI(region.eras[0]);
+
+  // 相机动画
+  const targetPos = new THREE.Vector3(region.camera.x, region.camera.y, region.camera.z);
+  const lookAt = latLonToVector3(region.center.lat, region.center.lon, 0);
+
+  animateCamera(targetPos, lookAt, 2000, () => {
+    isAnimating = false;
+    createMarkersForEra();
+  });
+}
+
+function resetView() {
+  if (isAnimating) return;
+  isAnimating = true;
+  currentView = 'global';
+  currentRegionKey = null;
+
+  clearMarkers();
+  closePanel();
+
+  document.getElementById('hint').classList.remove('hidden');
+  document.getElementById('backBtn').classList.remove('visible');
+  document.getElementById('regionSelector').classList.remove('active');
+  document.getElementById('timeline').classList.remove('active');
+  document.getElementById('eraTitle').classList.remove('active');
+  setActiveRegionBtn(null);
+
+  animateCamera(new THREE.Vector3(0, 6, 18), new THREE.Vector3(0, 0, 0), 2000, () => {
+    isAnimating = false;
+  });
+}
+
+function animateCamera(targetPos, targetLook, duration, callback) {
+  const startPos = camera.position.clone();
+  const startLook = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).add(camera.position);
+  const startTime = Date.now();
+
+  function update() {
+    const t = Math.min((Date.now() - startTime) / duration, 1);
+    const e = 1 - Math.pow(1 - t, 3);
+
+    camera.position.lerpVectors(startPos, targetPos, e);
+    camera.lookAt(new THREE.Vector3().lerpVectors(startLook, targetLook, e));
+
+    if (t < 1) requestAnimationFrame(update);
+    else if (callback) callback();
+  }
+  update();
+}
+
+// ============================================================
+//  标记点
+// ============================================================
+
+function clearMarkers() {
+  markers.forEach(m => earthGroup.remove(m));
+  markers = [];
+  labelElements.forEach(el => el.remove());
+  labelElements = [];
+}
+
+function createMarkersForEra() {
+  clearMarkers();
+  const region = regions[currentRegionKey];
+  if (!region || !region.eras[currentEra]) return;
+
+  const locations = region.eras[currentEra].locations;
+  locations.forEach((loc, i) => {
+    const pos = latLonToVector3(loc.lat, loc.lon, 5.15);
+    const group = new THREE.Group();
+    group.position.copy(pos);
+
+    // 外发光
+    const glowGeo = new THREE.SphereGeometry(0.18, 16, 16);
+    const glowMat = new THREE.MeshBasicMaterial({ color: loc.color, transparent: true, opacity: 0.3 });
+    const glow = new THREE.Mesh(glowGeo, glowMat);
+    glow.userData = { isGlow: true, index: i, phase: Math.random() * Math.PI * 2 };
+    group.add(glow);
+
+    // 核心
+    const coreGeo = new THREE.SphereGeometry(0.06, 16, 16);
+    group.add(new THREE.Mesh(coreGeo, new THREE.MeshBasicMaterial({ color: loc.color })));
+
+    // 指引线
+    const dir = pos.clone().normalize();
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 0, 0),
+      dir.clone().multiplyScalar(0.9)
+    ]);
+    group.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: loc.color, transparent: true, opacity: 0.35 })));
+
+    group.userData = { isMarker: true, location: loc, index: i };
+    earthGroup.add(group);
+    markers.push(group);
+
+    // DOM 标签
+    createLocationLabel(loc, i);
+  });
+}
+
+function createLocationLabel(loc, index) {
+  const el = document.createElement('div');
+  el.className = 'location-label';
+  el.id = `label-${index}`;
+  el.innerHTML = `
+    <div class="location-label-content" onclick="onLabelClick(${index})">
+      <div class="location-label-name">${loc.name} · ${loc.school}</div>
+      <div class="location-label-detail">${loc.people.length} 位代表人物</div>
+    </div>
+    <div class="location-dot" style="background:${loc.color};color:${loc.color}"></div>
+  `;
+  document.body.appendChild(el);
+  labelElements.push(el);
+}
+
+function onLabelClick(index) {
+  const region = regions[currentRegionKey];
+  if (!region || !region.eras[currentEra]) return;
+  const loc = region.eras[currentEra].locations[index];
+  if (loc) showPersonPanel(loc);
+}
+
+function updateLabels() {
+  labelElements.forEach((el, i) => {
+    if (!markers[i]) return;
+    const pos = markers[i].position.clone();
+    pos.applyMatrix4(earthGroup.matrixWorld);
+    pos.project(camera);
+
+    if (pos.z < 1) {
+      el.style.left = ((pos.x + 1) / 2 * window.innerWidth) + 'px';
+      el.style.top = ((-pos.y + 1) / 2 * window.innerHeight - 20) + 'px';
+      el.classList.remove('hidden');
+    } else {
+      el.classList.add('hidden');
+    }
+  });
+}
+
+// ============================================================
+//  交互
+// ============================================================
+
+function onMouseDown(e) {
+  isDragging = false;
+  dragStart = { x: e.clientX, y: e.clientY };
+}
+
+function onMouseMove(e) {
+  const dx = e.clientX - dragStart.x;
+  const dy = e.clientY - dragStart.y;
+  if (Math.sqrt(dx*dx + dy*dy) > 5) isDragging = true;
+
+  if (isDragging && currentView === 'global') {
+    earthRotationY += dx * 0.003;
+    earthGroup.rotation.y = earthRotationY;
+  }
+
+  // 更新鼠标
+  mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+  // 检测hover
+  raycaster.setFromCamera(mouse, camera);
+  if (currentView === 'global') {
+    renderer.domElement.style.cursor = 'grab';
+  } else {
+    const meshes = markers.map(m => m.children[0]);
+    const hits = raycaster.intersectObjects(meshes);
+    renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'default';
+  }
+
+  dragStart = { x: e.clientX, y: e.clientY };
+}
+
+function onMouseUp(e) {
+  // handled by click
+}
+
+function onWheel(e) {
+  if (currentView === 'global') {
+    const dist = camera.position.length();
+    const newDist = Math.max(8, Math.min(30, dist + e.deltaY * 0.01));
+    camera.position.normalize().multiplyScalar(newDist);
+  }
+}
+
+function onClick(e) {
+  if (isDragging || isAnimating) return;
+
+  mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+
+  if (currentView === 'global') {
+    const hits = raycaster.intersectObject(earthMesh);
+    if (hits.length > 0) {
+      const point = hits[0].point.clone();
+      // 反变换 earthGroup 的旋转
+      point.applyMatrix4(earthGroup.matrixWorld.clone().invert());
+      const latLon = vector3ToLatLon(point);
+      const regionKey = detectRegion(latLon.lat, latLon.lon);
+      if (regionKey) zoomToRegion(regionKey);
+    }
+  } else {
+    const meshes = markers.map(m => m.children[0]);
+    const hits = raycaster.intersectObjects(meshes);
+    if (hits.length > 0) {
+      const idx = hits[0].object.userData.index;
+      const region = regions[currentRegionKey];
+      const loc = region.eras[currentEra].locations[idx];
+      if (loc) showPersonPanel(loc);
+    }
+  }
+}
+
+// ============================================================
+//  时间轴
+// ============================================================
+
+function buildTimeline(eras) {
+  const marksEl = document.getElementById('timelineMarks');
+  marksEl.innerHTML = '';
+  eras.forEach((era, i) => {
+    const mark = document.createElement('div');
+    mark.className = 'timeline-mark' + (i === 0 ? ' active' : '');
+    mark.textContent = era.name;
+    mark.onclick = () => setEra(i);
+    marksEl.appendChild(mark);
+  });
+  // 重置进度
+  document.getElementById('timelineProgress').style.width = '0%';
+  document.getElementById('timelineThumb').style.left = '0%';
+  setupTimelineDrag();
+}
+
+function setupTimelineDrag() {
+  const track = document.getElementById('timelineTrack');
+  const thumb = document.getElementById('timelineThumb');
+  const progress = document.getElementById('timelineProgress');
+  let dragging = false;
+
+  function update(clientX) {
+    const rect = track.getBoundingClientRect();
+    let x = clientX - rect.left;
+    x = Math.max(0, Math.min(x, rect.width));
+    const pct = x / rect.width;
+    thumb.style.left = (pct * 100) + '%';
+    progress.style.width = (pct * 100) + '%';
+    const region = regions[currentRegionKey];
+    const idx = Math.round(pct * (region.eras.length - 1));
+    if (idx !== currentEra) setEra(idx);
+  }
+
+  thumb.onmousedown = e => { dragging = true; e.preventDefault(); };
+  track.onclick = e => { if (!dragging) update(e.clientX); };
+  document.addEventListener('mousemove', e => { if (dragging) update(e.clientX); });
+  document.addEventListener('mouseup', () => { dragging = false; });
+  thumb.ontouchstart = () => { dragging = true; };
+  document.addEventListener('touchmove', e => { if (dragging) update(e.touches[0].clientX); });
+  document.addEventListener('touchend', () => { dragging = false; });
+}
+
+function setEra(index) {
+  const region = regions[currentRegionKey];
+  if (!region || index < 0 || index >= region.eras.length) return;
+  currentEra = index;
+  const era = region.eras[index];
+
+  document.querySelectorAll('.timeline-mark').forEach((m, i) => {
+    m.classList.toggle('active', i === index);
+  });
+  const pct = index / (region.eras.length - 1) * 100;
+  document.getElementById('timelineProgress').style.width = pct + '%';
+  document.getElementById('timelineThumb').style.left = pct + '%';
+
+  updateEraUI(era);
+  if (currentView === 'region') createMarkersForEra();
+}
+
+function updateEraUI(era) {
+  document.getElementById('eraName').textContent = era.name;
+  document.getElementById('eraYears').textContent = era.years;
+  document.getElementById('eraDesc').textContent = era.desc;
+}
+
+// ============================================================
+//  人物面板
+// ============================================================
+
+function showPersonPanel(location) {
+  document.getElementById('panelLocation').textContent = `${location.region} · ${location.name}`;
+  document.getElementById('panelTitle').textContent = location.school + '起源地';
+  document.getElementById('panelYears').textContent = regions[currentRegionKey].eras[currentEra].years;
+
+  document.getElementById('panelPeople').innerHTML = location.people.map(p => `
+    <div class="person-card">
+      <div class="person-card-header">
+        <div class="person-avatar" style="background:linear-gradient(135deg,${location.color},${location.color}88)">${p.name[0]}</div>
+        <div class="person-info">
+          <h4>${p.name}</h4>
+          <span>${p.years}</span>
+        </div>
+      </div>
+      <div class="person-desc">${p.desc}</div>
+      <div class="person-tags">
+        ${p.tags.map(t => `<span class="tag" style="background:${location.color}15;color:${location.color};border-color:${location.color}30">${t}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('personPanel').classList.add('open');
+}
+
+function closePanel() {
+  document.getElementById('personPanel').classList.remove('open');
+}
+
+// ============================================================
+//  动画循环
+// ============================================================
+
+function animate() {
+  requestAnimationFrame(animate);
+  const time = Date.now() * 0.001;
+
+  // 全球视图自转
+  if (currentView === 'global' && !isDragging) {
+    earthGroup.rotation.y += 0.0015;
+    earthRotationY = earthGroup.rotation.y;
+  }
+
+  // 标记脉冲
+  markers.forEach(marker => {
+    const glow = marker.children[0];
+    if (glow && glow.userData.isGlow) {
+      const p = glow.userData.phase;
+      glow.scale.setScalar(1 + Math.sin(time * 2.5 + p) * 0.2);
+      glow.material.opacity = 0.25 + Math.sin(time * 2.5 + p) * 0.1;
+    }
+  });
+
+  // 轨道微动
+  orbitLines.forEach((l, i) => { l.rotation.y += 0.0002 * (i % 2 ? 1 : -1); });
+
+  // 更新标签
+  if (currentView === 'region') updateLabels();
+
+  renderer.render(scene, camera);
+}
+
+function onResize() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+// 启动
+init();
+</script>
+</body>
+</html>

@@ -45,7 +45,7 @@ export function AppealButton({ contentId, onAppealed }: AppealButtonProps) {
 
   return (
     <div className="relative">
-      <Button variant="outline" size="sm" onClick={() => setOpen(!open)} className="gap-1.5 text-blue-600 border-blue-300 hover:bg-blue-50">
+      <Button variant="outline" size="sm" onClick={() => setOpen(!open)} className="gap-1.5 text-[#00E5FF] border-[#00E5FF]/30 hover:bg-[#00E5FF]/10">
         <ShieldAlert className="w-3.5 h-3.5" />
         申诉
       </Button>

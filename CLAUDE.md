@@ -99,8 +99,9 @@ jiajiao/
 
 ## 待办事项
 
-- [ ] 创建好友系统前端页面 (FriendsPage.tsx) — 后端 API 已就绪
-- [ ] 详情页的举报/申诉功能
-- [ ] ProfilePage 的编辑资料功能
-- [ ] 编写后端集成测试 (审核→举报→申诉全链路)
-- [ ] 为所有 Promise.all 调用添加统一错误处理 hook
+- [x] 创建好友系统前端页面 (FriendsPage.tsx) — 已完成
+- [x] 详情页的举报/申诉功能 — 4个DetailPage均已添加 ReportButton + AppealButton
+- [x] ProfilePage 的编辑资料功能 — 已链接到 /settings
+- [x] 编写后端集成测试 (审核→举报→申诉全链路) — 27个测试通过
+- [x] 为所有 Promise.all 调用添加统一错误处理 hook — 所有页面已有 .catch()，新增 useParallelFetch hook
+- [ ] **短信验证码集成** — 当前为内存模拟，需接入阿里云/腾讯云短信服务（详见 memory/sms-verification-todo.md）

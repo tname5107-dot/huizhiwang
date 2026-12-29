@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAuthStore } from '@/store/authStore'
@@ -33,12 +33,12 @@ const REASON_LABELS: Record<string, string> = {
 
 const STATUS_BADGE: Record<string, string> = {
   pending: 'bg-yellow-500/15 text-yellow-600 border-yellow-500/20',
-  auto_confirmed: 'bg-red-500/15 text-red-600 border-red-500/20',
-  auto_cleared: 'bg-green-500/15 text-green-600 border-green-500/20',
-  manual_confirmed: 'bg-red-500/15 text-red-600 border-red-500/20',
-  manual_cleared: 'bg-green-500/15 text-green-600 border-green-500/20',
-  approved: 'bg-green-500/15 text-green-600 border-green-500/20',
-  rejected: 'bg-red-500/15 text-red-600 border-red-500/20',
+  auto_confirmed: 'bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/25',
+  auto_cleared: 'bg-[#00FF88]/[0.12] text-[#00FF88] border-[#00FF88]/25',
+  manual_confirmed: 'bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/25',
+  manual_cleared: 'bg-[#00FF88]/[0.12] text-[#00FF88] border-[#00FF88]/25',
+  approved: 'bg-[#00FF88]/[0.12] text-[#00FF88] border-[#00FF88]/25',
+  rejected: 'bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/25',
 }
 
 const STATUS_LABELS_EXTRA: Record<string, string> = {
@@ -85,7 +85,7 @@ export function ReportHistoryPage() {
         返回
       </button>
 
-      <h1 className="text-2xl font-bold font-[family-name:var(--font-heading)] mb-6">举报与申诉</h1>
+      <h1 className="text-2xl font-bold font-heading mb-6">举报与申诉</h1>
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="bg-secondary/50 mb-6">
@@ -100,7 +100,7 @@ export function ReportHistoryPage() {
         {loading ? (
           <div className="space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Card key={i} className="animate-pulse border-0 shadow-sm">
+              <Card key={i} className="animate-pulse ">
                 <CardHeader className="space-y-2 p-5">
                   <div className="h-4 bg-muted rounded w-3/4" />
                   <div className="h-3 bg-muted rounded w-full" />
@@ -121,7 +121,7 @@ export function ReportHistoryPage() {
               {reports.map((report, i) => (
                 <Card
                   key={report.id}
-                  className="card-hover cursor-pointer border-0 shadow-sm animate-fade-in-up"
+                  className="card-hover cursor-pointer animate-fade-in-up"
                   style={{ animationDelay: `${i * 60}ms` }}
                   onClick={() => {
                     const route = TYPE_ROUTES[report.contentType || ''] || '/community'
@@ -131,11 +131,11 @@ export function ReportHistoryPage() {
                   <CardHeader className="p-4">
                     <div className="flex items-center gap-2 mb-1.5">
                       {report.contentType && (
-                        <Badge variant="secondary" className="text-[10px] font-normal bg-primary/8 text-primary">
+                        <Badge variant="secondary" className="text-xs font-normal bg-primary/8 text-primary">
                           {TYPE_LABELS[report.contentType] || report.contentType}
                         </Badge>
                       )}
-                      <Badge variant="outline" className={`text-[10px] font-normal ${STATUS_BADGE[report.status] || ''}`}>
+                      <Badge variant="outline" className={`text-xs font-normal ${STATUS_BADGE[report.status] || ''}`}>
                         {STATUS_LABELS_EXTRA[report.status] || report.status}
                       </Badge>
                     </div>
@@ -160,7 +160,7 @@ export function ReportHistoryPage() {
               {appeals.map((appeal, i) => (
                 <Card
                   key={appeal.id}
-                  className="card-hover cursor-pointer border-0 shadow-sm animate-fade-in-up"
+                  className="card-hover cursor-pointer animate-fade-in-up"
                   style={{ animationDelay: `${i * 60}ms` }}
                   onClick={() => {
                     const route = TYPE_ROUTES[appeal.contentType || ''] || '/community'
@@ -170,11 +170,11 @@ export function ReportHistoryPage() {
                   <CardHeader className="p-4">
                     <div className="flex items-center gap-2 mb-1.5">
                       {appeal.contentType && (
-                        <Badge variant="secondary" className="text-[10px] font-normal bg-primary/8 text-primary">
+                        <Badge variant="secondary" className="text-xs font-normal bg-primary/8 text-primary">
                           {TYPE_LABELS[appeal.contentType] || appeal.contentType}
                         </Badge>
                       )}
-                      <Badge variant="outline" className={`text-[10px] font-normal ${STATUS_BADGE[appeal.status] || ''}`}>
+                      <Badge variant="outline" className={`text-xs font-normal ${STATUS_BADGE[appeal.status] || ''}`}>
                         {STATUS_LABELS_EXTRA[appeal.status] || appeal.status}
                       </Badge>
                     </div>

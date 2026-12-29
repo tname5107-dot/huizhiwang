@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useNavigate, Link } from 'react-router-dom'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAuthStore } from '@/store/authStore'
 import { ErrorRetry } from '@/components/common'
@@ -40,7 +40,7 @@ export function FriendsPage() {
   const [searchLoading, setSearchLoading] = useState(false)
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [sentRequests, setSentRequests] = useState<Set<string>>(new Set())
-  const searchTimer = useRef<ReturnType<typeof setTimeout>>()
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const fetchFriends = useCallback(() => {
     fetch('/api/friends')
@@ -49,7 +49,7 @@ export function FriendsPage() {
         // Handle both backend (FriendRow[]) and MSW (User[]) shapes
         if (Array.isArray(data)) {
           setFriends(data.map((item: any) => ({
-            id: item.id || item.from_id === user?.id ? item.to_id : item.from_id,
+            id: item.friendUserId,
             username: item.username || '',
             avatar: item.avatar || '',
             bio: item.bio || '',
@@ -170,7 +170,7 @@ export function FriendsPage() {
         返回
       </button>
 
-      <h1 className="text-2xl font-bold font-[family-name:var(--font-heading)] mb-6">好友</h1>
+      <h1 className="text-2xl font-bold font-heading mb-6">好友</h1>
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="bg-secondary/50 mb-6">
@@ -188,7 +188,7 @@ export function FriendsPage() {
         {loading ? (
           <div className="space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Card key={i} className="animate-pulse border-0 shadow-sm">
+              <Card key={i} className="animate-pulse ">
                 <CardHeader className="space-y-2 p-5">
                   <div className="h-4 bg-muted rounded w-3/4" />
                   <div className="h-3 bg-muted rounded w-full" />
@@ -208,15 +208,20 @@ export function FriendsPage() {
           ) : (
             <div className="space-y-3">
               {friends.map((friend, i) => (
-                <Card key={friend.id} className="card-hover border-0 shadow-sm animate-fade-in-up" style={{ animationDelay: `${i * 60}ms` }}>
+                <Card key={friend.id} className="card-hover animate-fade-in-up" style={{ animationDelay: `${i * 60}ms` }}>
                   <CardContent className="p-4 flex items-center gap-3">
-                    <Avatar className="h-10 w-10">
-                      <AvatarFallback className="text-sm bg-primary/10 text-primary font-medium">
-                        {friend.username.slice(0, 2)}
-                      </AvatarFallback>
-                    </Avatar>
+                    <Link to={`/users/${friend.id}`}>
+                      <Avatar className="h-10 w-10 hover:opacity-80 transition-opacity">
+                        <AvatarImage src={friend.avatar} />
+                        <AvatarFallback className="text-sm bg-primary/10 text-primary font-medium">
+                          {friend.username.slice(0, 2)}
+                        </AvatarFallback>
+                      </Avatar>
+                    </Link>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{friend.username}</p>
+                      <Link to={`/users/${friend.id}`} className="hover:underline">
+                        <p className="text-sm font-medium">{friend.username}</p>
+                      </Link>
                       <p className="text-xs text-muted-foreground truncate">{friend.bio}</p>
                     </div>
                     <Button variant="outline" size="sm" onClick={() => navigate(`/messages/${friend.id}`)}>
@@ -249,15 +254,20 @@ export function FriendsPage() {
                 const displayName = req.fromUsername || fromUser?.username || '未知用户'
                 const displayBio = fromUser?.bio || ''
                 return (
-                  <Card key={req.id} className="card-hover border-0 shadow-sm animate-fade-in-up" style={{ animationDelay: `${i * 60}ms` }}>
+                  <Card key={req.id} className="card-hover animate-fade-in-up" style={{ animationDelay: `${i * 60}ms` }}>
                     <CardContent className="p-4 flex items-center gap-3">
-                      <Avatar className="h-10 w-10">
-                        <AvatarFallback className="text-sm bg-primary/10 text-primary font-medium">
-                          {displayName.slice(0, 2)}
-                        </AvatarFallback>
-                      </Avatar>
+                      <Link to={`/users/${req.fromId}`}>
+                        <Avatar className="h-10 w-10 hover:opacity-80 transition-opacity">
+                          <AvatarImage src={req.fromAvatar || ''} />
+                          <AvatarFallback className="text-sm bg-primary/10 text-primary font-medium">
+                            {displayName.slice(0, 2)}
+                          </AvatarFallback>
+                        </Avatar>
+                      </Link>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium">{displayName}</p>
+                        <Link to={`/users/${req.fromId}`} className="hover:underline">
+                          <p className="text-sm font-medium">{displayName}</p>
+                        </Link>
                         <p className="text-xs text-muted-foreground">{displayBio || new Date(req.createdAt).toLocaleDateString('zh-CN')}</p>
                       </div>
                       <Button
@@ -297,7 +307,7 @@ export function FriendsPage() {
             {searchLoading ? (
               <div className="space-y-3">
                 {Array.from({ length: 3 }).map((_, i) => (
-                  <Card key={i} className="animate-pulse border-0 shadow-sm">
+                  <Card key={i} className="animate-pulse ">
                     <CardHeader className="space-y-2 p-5">
                       <div className="h-4 bg-muted rounded w-3/4" />
                       <div className="h-3 bg-muted rounded w-full" />
@@ -313,15 +323,20 @@ export function FriendsPage() {
             ) : (
               <div className="space-y-3">
                 {searchResults.map((u, i) => (
-                  <Card key={u.id} className="card-hover border-0 shadow-sm animate-fade-in-up" style={{ animationDelay: `${i * 60}ms` }}>
+                  <Card key={u.id} className="card-hover animate-fade-in-up" style={{ animationDelay: `${i * 60}ms` }}>
                     <CardContent className="p-4 flex items-center gap-3">
-                      <Avatar className="h-10 w-10">
-                        <AvatarFallback className="text-sm bg-primary/10 text-primary font-medium">
-                          {u.username.slice(0, 2)}
-                        </AvatarFallback>
-                      </Avatar>
+                      <Link to={`/users/${u.id}`}>
+                        <Avatar className="h-10 w-10 hover:opacity-80 transition-opacity">
+                          <AvatarImage src={u.avatar} />
+                          <AvatarFallback className="text-sm bg-primary/10 text-primary font-medium">
+                            {u.username.slice(0, 2)}
+                          </AvatarFallback>
+                        </Avatar>
+                      </Link>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium">{u.username}</p>
+                        <Link to={`/users/${u.id}`} className="hover:underline">
+                          <p className="text-sm font-medium">{u.username}</p>
+                        </Link>
                         <p className="text-xs text-muted-foreground truncate">{u.bio}</p>
                       </div>
                       {sentRequests.has(u.id) ? (

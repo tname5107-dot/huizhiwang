@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>汇知网 - 国风图标设计展示</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&display=swap');
+
+:root {
+  --color-paper: #F5F0E8;
+  --color-paper-dark: #E8E0D0;
+  --color-ink: #2F4F4F;
+  --color-ink-light: #4A6B6B;
+  --color-cinnabar: #C41E3A;
+  --color-gold: #D4AF37;
+  --color-brown: #8B4513;
+  --color-brown-light: #A0522D;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Serif SC', serif;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  min-height: 100vh;
+}
+
+/* ===== Header ===== */
+.header {
+  text-align: center;
+  padding: 60px 20px 40px;
+  background: linear-gradient(to bottom, #E8E0D0, var(--color-paper));
+  position: relative;
+  overflow: hidden;
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: url('bg_ink_wash_texture.jpg') center/cover no-repeat;
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.header h1 {
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 3.5rem;
+  color: var(--color-brown);
+  letter-spacing: 0.3em;
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.header .subtitle {
+  font-family: 'ZCOOL XiaoWei', serif;
+  font-size: 1.1rem;
+  color: var(--color-ink-light);
+  letter-spacing: 0.15em;
+  position: relative;
+}
+
+.header .seal {
+  display: inline-block;
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--color-cinnabar);
+  border-radius: 4px;
+  color: var(--color-cinnabar);
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 1.4rem;
+  line-height: 42px;
+  text-align: center;
+  margin-top: 20px;
+  position: relative;
+  transform: rotate(-3deg);
+}
+
+.divider {
+  width: 200px;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--color-brown), transparent);
+  margin: 0 auto 50px;
+}
+
+/* ===== Section ===== */
+.section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 30px 60px;
+}
+
+.section-title {
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 2rem;
+  color: var(--color-brown);
+  text-align: center;
+  margin-bottom: 8px;
+  letter-spacing: 0.2em;
+}
+
+.section-desc {
+  text-align: center;
+  color: var(--color-ink-light);
+  font-size: 0.95rem;
+  margin-bottom: 40px;
+  letter-spacing: 0.05em;
+}
+
+/* ===== Icon Grid ===== */
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.icon-card {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(139, 69, 19, 0.15);
+  border-radius: 12px;
+  padding: 30px 20px 24px;
+  text-align: center;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  position: relative;
+  overflow: hidden;
+}
+
+.icon-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(to right, transparent, var(--color-brown-light), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.icon-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 40px rgba(47, 79, 79, 0.12);
+  border-color: rgba(139, 69, 19, 0.3);
+}
+
+.icon-card:hover::before {
+  opacity: 1;
+}
+
+.icon-card img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  margin-bottom: 16px;
+  filter: drop-shadow(0 2px 4px rgba(139, 69, 19, 0.15));
+  transition: transform 0.4s;
+}
+
+.icon-card:hover img {
+  transform: scale(1.08);
+}
+
+.icon-card .icon-name {
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 1.3rem;
+  color: var(--color-brown);
+  margin-bottom: 4px;
+}
+
+.icon-card .icon-desc {
+  font-size: 0.8rem;
+  color: var(--color-ink-light);
+  opacity: 0.7;
+}
+
+.icon-card .nav-label {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 14px;
+  border: 1px solid var(--color-brown-light);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: var(--color-brown);
+  letter-spacing: 0.1em;
+  background: rgba(139, 69, 19, 0.04);
+}
+
+/* ===== Background Preview ===== */
+.bg-preview {
+  margin-top: 60px;
+}
+
+.bg-card {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(139, 69, 19, 0.15);
+  margin-bottom: 30px;
+  position: relative;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.bg-card img {
+  width: 100%;
+  display: block;
+  opacity: 0.85;
+}
+
+.bg-card .bg-label {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  background: rgba(245, 240, 232, 0.9);
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--color-brown);
+  border: 1px solid rgba(139, 69, 19, 0.2);
+  backdrop-filter: blur(4px);
+}
+
+.bg-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+/* ===== Mock Nav Preview ===== */
+.mock-nav-section {
+  margin-top: 60px;
+}
+
+.mock-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 24px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(139, 69, 19, 0.15);
+  border-radius: 12px;
+  flex-wrap: wrap;
+  backdrop-filter: blur(8px);
+}
+
+.mock-nav .nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  transition: all 0.3s;
+  cursor: pointer;
+  min-width: 70px;
+}
+
+.mock-nav .nav-item:hover {
+  background: rgba(139, 69, 19, 0.08);
+}
+
+.mock-nav .nav-item img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.mock-nav .nav-item span {
+  font-size: 0.75rem;
+  color: var(--color-brown);
+  white-space: nowrap;
+}
+
+.mock-nav .nav-logo {
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 1.6rem;
+  color: var(--color-brown);
+  margin-right: 16px;
+  padding-right: 16px;
+  border-right: 1px solid rgba(139, 69, 19, 0.2);
+}
+
+/* ===== Color Palette ===== */
+.color-section {
+  margin-top: 60px;
+}
+
+.color-palette {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.color-swatch {
+  text-align: center;
+}
+
+.color-swatch .swatch {
+  width: 80px;
+  height: 80px;
+  border-radius: 12px;
+  border: 2px solid rgba(139, 69, 19, 0.1);
+  margin-bottom: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.color-swatch .swatch-name {
+  font-size: 0.8rem;
+  color: var(--color-brown);
+  margin-bottom: 2px;
+}
+
+.color-swatch .swatch-hex {
+  font-size: 0.7rem;
+  color: var(--color-ink-light);
+  opacity: 0.6;
+  font-family: monospace;
+}
+
+/* ===== Footer ===== */
+.footer {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--color-ink-light);
+  font-size: 0.8rem;
+  opacity: 0.5;
+  border-top: 1px solid rgba(139, 69, 19, 0.1);
+  margin-top: 60px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .icon-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .bg-grid { grid-template-columns: 1fr; }
+  .header h1 { font-size: 2.5rem; }
+  .mock-nav { gap: 4px; padding: 12px 16px; }
+  .mock-nav .nav-item { padding: 8px 10px; min-width: 60px; }
+  .mock-nav .nav-item img { width: 26px; height: 26px; }
+}
+
+@media (max-width: 480px) {
+  .icon-grid { grid-template-columns: 1fr; max-width: 300px; }
+  .header h1 { font-size: 2rem; letter-spacing: 0.15em; }
+  .color-palette { gap: 12px; }
+  .color-swatch .swatch { width: 60px; height: 60px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>汇知网国风图标</h1>
+  <div class="subtitle">传统美学 · 现代表达 · 知识自由流动</div>
+  <div class="seal">汇</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Icons Section -->
+<div class="section">
+  <div class="section-title">导航图标</div>
+  <div class="section-desc">九大功能模块，传统意象现代表达</div>
+  
+  <div class="icon-grid">
+    <div class="icon-card">
+      <img src="icon_home_pavilion.jpg" alt="首页-楼阁">
+      <div class="icon-name">楼阁</div>
+      <div class="icon-desc">首页 · Home</div>
+      <div class="nav-label">首 页</div>
+    </div>
+    <div class="icon-card">
+      <img src="icon_zhizhiwu_scroll.jpg" alt="知无涯-书卷">
+      <div class="icon-name">书卷</div>
+      <div class="icon-desc">知无涯 · Knowledge</div>
+      <div class="nav-label">知无涯</div>
+    </div>
+    <div class="icon-card">
+      <img src="icon_news_letter.jpg" alt="资讯-信笺">
+      <div class="icon-name">信笺</div>
+      <div class="icon-desc">资讯 · News</div>
+      <div class="nav-label">资 讯</div>
+    </div>
+    <div class="icon-card">
+      <img src="icon_community_teahouse.jpg" alt="社区-茶室">
+      <div class="icon-name">茶室</div>
+      <div class="icon-desc">社区 · Community</div>
+      <div class="nav-label">社 区</div>
+    </div>
+    <div class="icon-card">
+      <img src="icon_collab_inkstone.jpg" alt="协作-砚台">
+      <div class="icon-name">砚台</div>
+      <div class="icon-desc">协作 · Collaborate</div>
+      <div class="nav-label">协 作</div>
+    </div>
+    <div class="icon-card">
+      <img src="icon_column_stele.jpg" alt="专栏-碑帖">
+      <div class="icon-name">碑帖</div>
+      <div class="icon-desc">专栏 · Column</div>
+      <div class="nav-label">专 栏</div>
+    </div>
+    <div class="icon-card">
+      <img src="icon_ai_bagua.jpg" alt="AI问答-八卦">
+      <div class="icon-name">八卦</div>
+      <div class="icon-desc">AI问答 · AI Chat</div>
+      <div class="nav-label">AI问答</div>
+    </div>
+    <div class="icon-card">
+      <img src="icon_study_brush.jpg" alt="学习-笔墨">
+      <div class="icon-name">笔墨</div>
+      <div class="icon-desc">学习 · Study</div>
+      <div class="nav-label">学 习</div>
+    </div>
+    <div class="icon-card">
+      <img src="icon_writing_seal.jpg" alt="写作-印章">
+      <div class="icon-name">印章</div>
+      <div class="icon-desc">写作 · Writing</div>
+      <div class="nav-label">写 作</div>
+    </div>
+  </div>
+</div>
+
+<!-- Mock Navigation Preview -->
+<div class="section mock-nav-section">
+  <div class="section-title">导航栏效果预览</div>
+  <div class="section-desc">图标在实际导航栏中的呈现效果</div>
+  
+  <div class="mock-nav">
+    <div class="nav-logo">汇知网</div>
+    <div class="nav-item">
+      <img src="icon_home_pavilion.jpg" alt="首页">
+      <span>首页</span>
+    </div>
+    <div class="nav-item">
+      <img src="icon_zhizhiwu_scroll.jpg" alt="知无涯">
+      <span>知无涯</span>
+    </div>
+    <div class="nav-item">
+      <img src="icon_news_letter.jpg" alt="资讯">
+      <span>资讯</span>
+    </div>
+    <div class="nav-item">
+      <img src="icon_community_teahouse.jpg" alt="社区">
+      <span>社区</span>
+    </div>
+    <div class="nav-item">
+      <img src="icon_collab_inkstone.jpg" alt="协作">
+      <span>协作</span>
+    </div>
+    <div class="nav-item">
+      <img src="icon_column_stele.jpg" alt="专栏">
+      <span>专栏</span>
+    </div>
+    <div class="nav-item">
+      <img src="icon_ai_bagua.jpg" alt="AI问答">
+      <span>AI问答</span>
+    </div>
+    <div class="nav-item">
+      <img src="icon_study_brush.jpg" alt="学习">
+      <span>学习</span>
+    </div>
+    <div class="nav-item">
+      <img src="icon_writing_seal.jpg" alt="写作">
+      <span>写作</span>
+    </div>
+  </div>
+</div>
+
+<!-- Background Preview -->
+<div class="section bg-preview">
+  <div class="section-title">背景图预览</div>
+  <div class="section-desc">淡墨山水背景，低透明度，适合网站全屏背景</div>
+  
+  <div class="bg-grid">
+    <div class="bg-card">
+      <img src="bg_ink_landscape.jpg" alt="横版淡墨山水背景">
+      <div class="bg-label">横版 · 16:9 · 首页/登录页背景</div>
+    </div>
+    <div class="bg-card">
+      <img src="bg_ink_landscape_portrait.jpg" alt="竖版淡墨山水背景">
+      <div class="bg-label">竖版 · 9:16 · 移动端/全页背景</div>
+    </div>
+  </div>
+  
+  <div class="bg-card" style="margin-top: 24px;">
+    <img src="bg_ink_wash_texture.jpg" alt="水墨纹理背景">
+    <div class="bg-label">水墨纹理 · 1:1 · 通用叠加纹理</div>
+  </div>
+</div>
+
+<!-- Color Palette -->
+<div class="section color-section">
+  <div class="section-title">国风色彩体系</div>
+  <div class="section-desc">宣纸米白 · 赭石书卷 · 墨色沉稳 · 朱砂点缀</div>
+  
+  <div class="color-palette">
+    <div class="color-swatch">
+      <div class="swatch" style="background: #F5F0E8;"></div>
+      <div class="swatch-name">宣纸米白</div>
+      <div class="swatch-hex">#F5F0E8</div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch" style="background: #E8E0D0;"></div>
+      <div class="swatch-name">古纸色</div>
+      <div class="swatch-hex">#E8E0D0</div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch" style="background: #8B4513;"></div>
+      <div class="swatch-name">赭石棕</div>
+      <div class="swatch-hex">#8B4513</div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch" style="background: #2F4F4F;"></div>
+      <div class="swatch-name">墨色</div>
+      <div class="swatch-hex">#2F4F4F</div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch" style="background: #C41E3A;"></div>
+      <div class="swatch-name">朱砂红</div>
+      <div class="swatch-hex">#C41E3A</div>
+    </div>
+    <div class="color-swatch">
+      <div class="swatch" style="background: #D4AF37;"></div>
+      <div class="swatch-name">古铜金</div>
+      <div class="swatch-hex">#D4AF37</div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  汇知网 · 国风UI设计 · 2026
+</div>
+
+</body>
+</html>

@@ -12,10 +12,25 @@ import { Badge } from '@/components/ui/badge'
 import { EDUCATION_LEVELS, SUBJECTS, COMMUNITY_TABS, COLLABORATION_TABS, NEWS_CATEGORIES, type EducationLevel } from '@/types'
 import { useAuthStore } from '@/store/authStore'
 import { useKnowledgeStore } from '@/store/knowledgeStore'
-import { useCommunityStore } from '@/store/knowledgeStore'
+import { useCommunityStore } from '@/store/communityStore'
 import { Handshake, BookOpen, Users, Upload, FileText, Send, ArrowLeft, LogIn, Newspaper, Sparkles } from 'lucide-react'
+import { WritingButton } from '@/components/writing/WritingPanel'
 
 type UploadMode = 'knowledge' | 'community' | 'news' | 'collaboration'
+
+async function parseUploadError(res: Response): Promise<string> {
+  if (res.status === 413) {
+    return '文件过大，最大支持 100MB，请压缩后重试'
+  }
+  if (res.status === 415) {
+    return '不支持的文件类型，请上传 PDF、Word、PPT、图片或文本文件'
+  }
+  try {
+    const body = await res.json()
+    if (body.error) return body.error
+  } catch {}
+  return `上传失败 (HTTP ${res.status})，请重试`
+}
 
 export function UploadPage() {
   const { user } = useAuthStore()
@@ -59,6 +74,7 @@ export function UploadPage() {
   const [fileMeta, setFileMeta] = useState<{
     fileUrl: string; fileName: string; fileType: string; fileSize: number; extractedText: string
   } | null>(null)
+  const [editedExtractedText, setEditedExtractedText] = useState('')
 
   const [submitting, setSubmitting] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -66,6 +82,27 @@ export function UploadPage() {
   const [suggestion, setSuggestion] = useState<{ educationLevel: string; subject: string; confidence: number; reason: string } | null>(null)
   const userChangedLevel = useRef(false)
   const userChangedSubject = useRef(false)
+
+  // AI writing helpers
+  const getPlainText = () => {
+    const temp = document.createElement('div')
+    temp.innerHTML = content
+    return temp.textContent || temp.innerText || ''
+  }
+  const applyAiResult = (text: string) => {
+    const html = text
+      .split('\n\n')
+      .map((p: string) => p.trim())
+      .filter(Boolean)
+      .map((p: string) => {
+        if (p.startsWith('# ')) return `<h2>${p.slice(2)}</h2>`
+        if (p.startsWith('## ')) return `<h3>${p.slice(3)}</h3>`
+        if (p.startsWith('- ')) return `<ul><li>${p.slice(2)}</li></ul>`
+        return `<p>${p}</p>`
+      })
+      .join('')
+    setContent(html)
+  }
 
   // Auto-categorization: debounce title input
   useEffect(() => {
@@ -103,9 +140,9 @@ export function UploadPage() {
     return (
       <div className="max-w-md mx-auto py-20 text-center">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-secondary/50 mb-4">
-          <LogIn className="w-7 h-7 text-muted-foreground/50" />
+          <LogIn className="w-7 h-7 text-muted-foreground/65" />
         </div>
-        <h2 className="text-xl font-semibold mb-2 font-[family-name:var(--font-heading)]">请先登录</h2>
+        <h2 className="text-xl font-semibold mb-2 font-heading">请先登录</h2>
         <p className="text-sm text-muted-foreground mb-6">发布内容需要先登录账号</p>
         <Button onClick={() => navigate('/login')} className="gap-2"><LogIn className="w-4 h-4" />去登录</Button>
       </div>
@@ -130,10 +167,13 @@ export function UploadPage() {
       if (res.ok) {
         const meta = await res.json()
         setFileMeta(meta)
+        setEditedExtractedText(meta.extractedText || '')
+        setUploadError('')
       } else {
-        setUploadError('文件上传失败，请重试')
+        const msg = await parseUploadError(res)
+        setUploadError(msg)
       }
-    } catch { setUploadError('文件上传失败，请重试') }
+    } catch { setUploadError('网络错误，请检查网络后重试') }
     setUploading(false)
   }
 
@@ -160,6 +200,11 @@ export function UploadPage() {
           title,
           content,
           tags: tags.split(',').map(t => t.trim()).filter(Boolean),
+          fileName: fileMeta?.fileName || file?.name || '',
+          fileUrl: fileMeta?.fileUrl || '',
+          fileType: fileMeta?.fileType || '',
+          fileSize: fileMeta?.fileSize || 0,
+          extractedText: editedExtractedText,
         }),
       })
       const item = await res.json()
@@ -177,6 +222,11 @@ export function UploadPage() {
           category: newsCategory,
           source: source || '用户投稿',
           tags: tags.split(',').map(t => t.trim()).filter(Boolean),
+          fileName: fileMeta?.fileName || file?.name || '',
+          fileUrl: fileMeta?.fileUrl || '',
+          fileType: fileMeta?.fileType || '',
+          fileSize: fileMeta?.fileSize || 0,
+          extractedText: editedExtractedText,
         }),
       })
       const item = await res.json()
@@ -192,6 +242,11 @@ export function UploadPage() {
           title,
           content,
           tags: tags.split(',').map(t => t.trim()).filter(Boolean),
+          fileName: fileMeta?.fileName || file?.name || '',
+          fileUrl: fileMeta?.fileUrl || '',
+          fileType: fileMeta?.fileType || '',
+          fileSize: fileMeta?.fileSize || 0,
+          extractedText: editedExtractedText,
         }),
       })
       const item = await res.json()
@@ -215,7 +270,7 @@ export function UploadPage() {
           fileUrl: fileMeta?.fileUrl || '',
           fileType: fileMeta?.fileType || '',
           fileSize: fileMeta?.fileSize || 0,
-          extractedText: fileMeta?.extractedText || '',
+          extractedText: editedExtractedText,
         }),
       })
       const item = await res.json()
@@ -239,7 +294,7 @@ export function UploadPage() {
         返回
       </button>
 
-      <h1 className="text-2xl font-semibold mb-2 font-[family-name:var(--font-heading)] flex items-center gap-2">
+      <h1 className="text-2xl font-semibold mb-2 font-heading flex items-center gap-2">
         {mode === 'collaboration' && <Handshake className="w-5 h-5 text-primary" />}
         {mode === 'knowledge' && <BookOpen className="w-5 h-5 text-primary" />}
         {mode === 'community' && <Users className="w-5 h-5 text-primary" />}
@@ -287,7 +342,7 @@ export function UploadPage() {
         </Button>
       </div>
 
-      <Card className="border-0 shadow-sm">
+      <Card>
         <CardContent className="space-y-5 pt-6">
           {mode === 'news' ? (
             /* News upload */
@@ -325,8 +380,41 @@ export function UploadPage() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium">正文内容</Label>
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">正文内容</Label>
+                  <WritingButton onGetEditorText={getPlainText} onApply={applyAiResult} />
+                </div>
                 <RichTextEditor value={content} onChange={setContent} placeholder="撰写详细内容..." />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">上传文件（可选）</Label>
+                <Input type="file" accept=".pdf,.docx,.pptx,.txt,.md,.csv,.png,.jpg,.jpeg,.gif,.webp" onChange={handleFileChange} className="bg-secondary/20 border-0 file:bg-primary file:text-primary-foreground file:border-0 file:rounded-md file:text-xs file:px-3 file:py-1 file:mr-3 file:cursor-pointer" />
+                {uploading && <p className="text-sm text-muted-foreground">上传中，正在解析文件...</p>}
+                {uploadError && <p className="text-sm text-destructive">{uploadError}</p>}
+                {fileMeta && (
+                  <div className="flex items-center gap-2 text-sm">
+                    <Badge variant="secondary" className="text-xs font-normal bg-[#00FF88]/[0.08] text-[#00FF88] border-[#00FF88]/25">上传成功</Badge>
+                    <span className="text-muted-foreground">{fileMeta.fileName}</span>
+                    {fileMeta.extractedText && <span className="text-muted-foreground/85 text-xs">({editedExtractedText.length} 字符已提取)</span>}
+                  </div>
+                )}
+                {fileMeta?.extractedText && (
+                  <div className="space-y-1.5 mt-2">
+                    <Label className="text-sm font-medium flex items-center gap-2">
+                      提取的文本内容 <Badge variant="secondary" className="text-xs font-normal">可编辑</Badge>
+                    </Label>
+                    <Textarea
+                      value={editedExtractedText}
+                      onChange={(e) => setEditedExtractedText(e.target.value)}
+                      rows={8}
+                      className="bg-secondary/20 border-0 text-sm font-mono"
+                      placeholder="提取的文本内容..."
+                    />
+                    <p className="text-xs text-muted-foreground">如提取内容有乱码，请在此修正后再发布</p>
+                  </div>
+                )}
+                {!uploading && file && !fileMeta && <p className="text-sm text-muted-foreground">已选择: {file.name}</p>}
               </div>
 
               <div className="space-y-2">
@@ -355,8 +443,41 @@ export function UploadPage() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium">内容</Label>
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">内容</Label>
+                  <WritingButton onGetEditorText={getPlainText} onApply={applyAiResult} />
+                </div>
                 <RichTextEditor value={content} onChange={setContent} placeholder="详细描述..." />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">上传文件（可选）</Label>
+                <Input type="file" accept=".pdf,.docx,.pptx,.txt,.md,.csv,.png,.jpg,.jpeg,.gif,.webp" onChange={handleFileChange} className="bg-secondary/20 border-0 file:bg-primary file:text-primary-foreground file:border-0 file:rounded-md file:text-xs file:px-3 file:py-1 file:mr-3 file:cursor-pointer" />
+                {uploading && <p className="text-sm text-muted-foreground">上传中，正在解析文件...</p>}
+                {uploadError && <p className="text-sm text-destructive">{uploadError}</p>}
+                {fileMeta && (
+                  <div className="flex items-center gap-2 text-sm">
+                    <Badge variant="secondary" className="text-xs font-normal bg-[#00FF88]/[0.08] text-[#00FF88] border-[#00FF88]/25">上传成功</Badge>
+                    <span className="text-muted-foreground">{fileMeta.fileName}</span>
+                    {fileMeta.extractedText && <span className="text-muted-foreground/85 text-xs">({editedExtractedText.length} 字符已提取)</span>}
+                  </div>
+                )}
+                {fileMeta?.extractedText && (
+                  <div className="space-y-1.5 mt-2">
+                    <Label className="text-sm font-medium flex items-center gap-2">
+                      提取的文本内容 <Badge variant="secondary" className="text-xs font-normal">可编辑</Badge>
+                    </Label>
+                    <Textarea
+                      value={editedExtractedText}
+                      onChange={(e) => setEditedExtractedText(e.target.value)}
+                      rows={8}
+                      className="bg-secondary/20 border-0 text-sm font-mono"
+                      placeholder="提取的文本内容..."
+                    />
+                    <p className="text-xs text-muted-foreground">如提取内容有乱码，请在此修正后再发布</p>
+                  </div>
+                )}
+                {!uploading && file && !fileMeta && <p className="text-sm text-muted-foreground">已选择: {file.name}</p>}
               </div>
 
               <div className="space-y-2">
@@ -385,8 +506,41 @@ export function UploadPage() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium">详细描述</Label>
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">详细描述</Label>
+                  <WritingButton onGetEditorText={getPlainText} onApply={applyAiResult} />
+                </div>
                 <RichTextEditor value={content} onChange={setContent} placeholder="描述你的需求，包括要求、时间安排、期望等..." />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">上传文件（可选）</Label>
+                <Input type="file" accept=".pdf,.docx,.pptx,.txt,.md,.csv,.png,.jpg,.jpeg,.gif,.webp" onChange={handleFileChange} className="bg-secondary/20 border-0 file:bg-primary file:text-primary-foreground file:border-0 file:rounded-md file:text-xs file:px-3 file:py-1 file:mr-3 file:cursor-pointer" />
+                {uploading && <p className="text-sm text-muted-foreground">上传中，正在解析文件...</p>}
+                {uploadError && <p className="text-sm text-destructive">{uploadError}</p>}
+                {fileMeta && (
+                  <div className="flex items-center gap-2 text-sm">
+                    <Badge variant="secondary" className="text-xs font-normal bg-[#00FF88]/[0.08] text-[#00FF88] border-[#00FF88]/25">上传成功</Badge>
+                    <span className="text-muted-foreground">{fileMeta.fileName}</span>
+                    {fileMeta.extractedText && <span className="text-muted-foreground/85 text-xs">({editedExtractedText.length} 字符已提取)</span>}
+                  </div>
+                )}
+                {fileMeta?.extractedText && (
+                  <div className="space-y-1.5 mt-2">
+                    <Label className="text-sm font-medium flex items-center gap-2">
+                      提取的文本内容 <Badge variant="secondary" className="text-xs font-normal">可编辑</Badge>
+                    </Label>
+                    <Textarea
+                      value={editedExtractedText}
+                      onChange={(e) => setEditedExtractedText(e.target.value)}
+                      rows={8}
+                      className="bg-secondary/20 border-0 text-sm font-mono"
+                      placeholder="提取的文本内容..."
+                    />
+                    <p className="text-xs text-muted-foreground">如提取内容有乱码，请在此修正后再发布</p>
+                  </div>
+                )}
+                {!uploading && file && !fileMeta && <p className="text-sm text-muted-foreground">已选择: {file.name}</p>}
               </div>
 
               <div className="space-y-2">
@@ -440,9 +594,9 @@ export function UploadPage() {
                 {errors.title && <p className="text-xs text-destructive">{errors.title}</p>}
                 {suggestion && suggestion.confidence >= 0.3 && (
                   <div className="flex items-center gap-2 mt-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />
                     <span className="text-xs text-muted-foreground">智能识别：</span>
-                    <Badge variant="secondary" className="text-xs font-normal bg-amber-500/10 text-amber-700 border-amber-500/20">
+                    <Badge variant="secondary" className="text-xs font-normal bg-[#F59E0B]/10 text-[#B45309] border-[#F59E0B]/25">
                       {EDUCATION_LEVELS.find(l => l.value === suggestion.educationLevel)?.label || suggestion.educationLevel}
                     </Badge>
                     {suggestion.subject && (
@@ -450,7 +604,7 @@ export function UploadPage() {
                         {suggestion.subject}
                       </Badge>
                     )}
-                    <span className="text-xs text-muted-foreground/60">({Math.round(suggestion.confidence * 100)}% 匹配)</span>
+                    <span className="text-xs text-muted-foreground/85">({Math.round(suggestion.confidence * 100)}% 匹配)</span>
                   </div>
                 )}
               </div>
@@ -463,7 +617,10 @@ export function UploadPage() {
 
               {type === 'article' ? (
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium">正文内容</Label>
+                  <div className="flex items-center justify-between">
+                    <Label className="text-sm font-medium">正文内容</Label>
+                    <WritingButton onGetEditorText={getPlainText} onApply={applyAiResult} />
+                  </div>
                   <RichTextEditor value={content} onChange={setContent} placeholder="撰写详细内容..." />
                 </div>
               ) : (
@@ -474,11 +631,26 @@ export function UploadPage() {
                   {uploadError && <p className="text-sm text-destructive">{uploadError}</p>}
                   {fileMeta && (
                     <div className="flex items-center gap-2 text-sm">
-                      <Badge variant="secondary" className="text-xs font-normal bg-green-500/10 text-green-600 border-green-500/20">
+                      <Badge variant="secondary" className="text-xs font-normal bg-[#00FF88]/[0.08] text-[#00FF88] border-[#00FF88]/25">
                         上传成功
                       </Badge>
                       <span className="text-muted-foreground">{fileMeta.fileName}</span>
-                      {fileMeta.extractedText && <span className="text-muted-foreground/60 text-xs">({fileMeta.extractedText.length} 字符已提取)</span>}
+                      {fileMeta.extractedText && <span className="text-muted-foreground/85 text-xs">({editedExtractedText.length} 字符已提取)</span>}
+                    </div>
+                  )}
+                  {fileMeta?.extractedText && (
+                    <div className="space-y-1.5 mt-2">
+                      <Label className="text-sm font-medium flex items-center gap-2">
+                        提取的文本内容 <Badge variant="secondary" className="text-xs font-normal">可编辑</Badge>
+                      </Label>
+                      <Textarea
+                        value={editedExtractedText}
+                        onChange={(e) => setEditedExtractedText(e.target.value)}
+                        rows={8}
+                        className="bg-secondary/20 border-0 text-sm font-mono"
+                        placeholder="提取的文本内容..."
+                      />
+                      <p className="text-xs text-muted-foreground">如提取内容有乱码，请在此修正后再发布</p>
                     </div>
                   )}
                   {!uploading && file && !fileMeta && <p className="text-sm text-muted-foreground">已选择: {file.name}</p>}
@@ -492,11 +664,12 @@ export function UploadPage() {
             </>
           )}
 
+
           {errors.submit && <p className="text-sm text-destructive">{errors.submit}</p>}
 
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => navigate(-1)}>取消</Button>
-            <Button onClick={handleSubmit} disabled={!title.trim() || submitting || (type === 'file' && (!fileMeta || uploading))} className="gap-2">
+            <Button onClick={handleSubmit} disabled={!title.trim() || submitting || uploading || (type === 'file' && !fileMeta)} className="gap-2">
               {submitting ? '发布中...' : <><Send className="w-4 h-4" />发布</>}
             </Button>
           </div>

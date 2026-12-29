@@ -1,0 +1,153 @@
+<!-- ChemDraw 26.0.0 ChemScript 生成的 SN2 结构式 CDXML -->
+<!-- HO- -->
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE CDXML SYSTEM "https://static.chemistry.revvitycloud.com/cdxml/CDXML.dtd" >
+<CDXML
+ id="1"
+ CreationProgram="ChemScript 26.0.0.6141"
+ BoundingBox="30 -30 30 -30"
+ WindowPosition="0 0"
+ WindowSize="0 0"
+ BondLength="30"
+><colortable>
+<color r="1" g="1" b="1"/>
+<color r="0" g="0" b="0"/>
+<color r="1" g="0" b="0"/>
+<color r="0" g="0" b="1"/>
+<color r="1" g="1" b="0"/>
+<color r="0" g="1" b="0"/>
+<color r="0" g="1" b="1"/>
+<color r="1" g="0" b="1"/>
+</colortable><page
+ id="2"
+><fragment
+ id="3"
+><n
+ id="4"
+ p="30 30"
+ Element="8"
+ NumHydrogens="1"
+ Charge="-1"
+ AtomNumber="1"
+/></fragment></page></CDXML>
+<!-- CH3CH2Br -->
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE CDXML SYSTEM "https://static.chemistry.revvitycloud.com/cdxml/CDXML.dtd" >
+<CDXML
+ id="1"
+ CreationProgram="ChemScript 26.0.0.6141"
+ BoundingBox="30 -45 81.96 -30"
+ WindowPosition="0 0"
+ WindowSize="0 0"
+ BondLength="30"
+><colortable>
+<color r="1" g="1" b="1"/>
+<color r="0" g="0" b="0"/>
+<color r="1" g="0" b="0"/>
+<color r="0" g="0" b="1"/>
+<color r="1" g="1" b="0"/>
+<color r="0" g="1" b="0"/>
+<color r="0" g="1" b="1"/>
+<color r="1" g="0" b="1"/>
+</colortable><page
+ id="2"
+><fragment
+ id="3"
+><n
+ id="4"
+ p="30 45"
+ AtomNumber="1"
+/><n
+ id="5"
+ p="55.98 30"
+ AtomNumber="2"
+/><n
+ id="6"
+ p="81.96 45"
+ Element="35"
+ AtomNumber="3"
+/><b
+ id="7"
+ B="4"
+ E="5"
+/><b
+ id="8"
+ B="5"
+ E="6"
+/></fragment></page></CDXML>
+<!-- CH3CH2OH -->
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE CDXML SYSTEM "https://static.chemistry.revvitycloud.com/cdxml/CDXML.dtd" >
+<CDXML
+ id="1"
+ CreationProgram="ChemScript 26.0.0.6141"
+ BoundingBox="30 -45 81.96 -30"
+ WindowPosition="0 0"
+ WindowSize="0 0"
+ BondLength="30"
+><colortable>
+<color r="1" g="1" b="1"/>
+<color r="0" g="0" b="0"/>
+<color r="1" g="0" b="0"/>
+<color r="0" g="0" b="1"/>
+<color r="1" g="1" b="0"/>
+<color r="0" g="1" b="0"/>
+<color r="0" g="1" b="1"/>
+<color r="1" g="0" b="1"/>
+</colortable><page
+ id="2"
+><fragment
+ id="3"
+><n
+ id="4"
+ p="30 45"
+ AtomNumber="1"
+/><n
+ id="5"
+ p="55.98 30"
+ AtomNumber="2"
+/><n
+ id="6"
+ p="81.96 45"
+ Element="8"
+ AtomNumber="3"
+/><b
+ id="7"
+ B="4"
+ E="5"
+/><b
+ id="8"
+ B="5"
+ E="6"
+/></fragment></page></CDXML>
+<!-- Br- -->
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE CDXML SYSTEM "https://static.chemistry.revvitycloud.com/cdxml/CDXML.dtd" >
+<CDXML
+ id="1"
+ CreationProgram="ChemScript 26.0.0.6141"
+ BoundingBox="30 -30 30 -30"
+ WindowPosition="0 0"
+ WindowSize="0 0"
+ BondLength="30"
+><colortable>
+<color r="1" g="1" b="1"/>
+<color r="0" g="0" b="0"/>
+<color r="1" g="0" b="0"/>
+<color r="0" g="0" b="1"/>
+<color r="1" g="1" b="0"/>
+<color r="0" g="1" b="0"/>
+<color r="0" g="1" b="1"/>
+<color r="1" g="0" b="1"/>
+</colortable><page
+ id="2"
+><fragment
+ id="3"
+><n
+ id="4"
+ p="30 30"
+ Element="35"
+ NumHydrogens="0"
+ Charge="-1"
+ AtomNumber="1"
+/></fragment></page></CDXML>

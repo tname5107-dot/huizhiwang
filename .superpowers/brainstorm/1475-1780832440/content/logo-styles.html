@@ -1,0 +1,124 @@
+<h2>Logo 展示风格对比</h2>
+<p class="subtitle">当前为文字首字母 fallback，下面展示 4 种 logo 替换方案。哪种风格更合适？</p>
+
+<div class="section">
+  <h3 style="margin-bottom:12px">当前状态：首字母 Fallback</h3>
+  <div class="mockup">
+    <div class="mockup-body">
+      <div style="display:flex;align-items:start;gap:12px;padding:16px;background:var(--card-bg, #faf9f6);border:1px solid rgba(0,0,0,0.06);border-radius:12px;max-width:320px">
+        <div style="width:48px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg, rgba(139,92,246,0.08), rgba(139,92,246,0.03));border:1px solid rgba(139,92,246,0.1);flex-shrink:0">
+          <span style="font-size:16px;font-weight:600;color:rgba(139,92,246,0.8);font-family:serif">国</span>
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:14px;margin-bottom:2px">国家中小学智慧教育平台</div>
+          <span style="font-size:10px;padding:1px 4px;border-radius:4px;background:rgba(139,92,246,0.1);color:rgba(139,92,246,0.8)">官方</span>
+          <span style="font-size:10px;padding:1px 4px;border-radius:4px;background:rgba(16,185,129,0.1);color:rgb(16,185,129);margin-left:4px">免费</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top:32px">四种 Logo 展示方案</h3>
+
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="padding:16px;background:var(--card-bg, #faf9f6);border:1px solid rgba(0,0,0,0.06);border-radius:12px;max-width:280px">
+        <div style="display:flex;align-items:start;gap:12px">
+          <div style="width:48px;height:48px;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:white;border:1px solid rgba(0,0,0,0.08);flex-shrink:0">
+            <span style="font-size:10px;color:#999">logo</span>
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:14px;margin-bottom:2px">国家中小学智慧教育平台</div>
+            <span style="font-size:10px;padding:1px 4px;border-radius:4px;background:rgba(139,92,246,0.1);color:rgba(139,92,246,0.8)">官方</span>
+            <span style="font-size:10px;padding:1px 4px;border-radius:4px;background:rgba(16,185,129,0.1);color:rgb(16,185,129);margin-left:4px">免费</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. 小方图 + 白色底</h3>
+      <p>48x48 圆角方块，白色背景衬托透明 logo，细边框。统一尺寸，整洁利落。适合所有尺寸的原始图片。</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>优点</h4><ul><li>尺寸统一整齐</li><li>白色底适配所有透明PNG</li><li>墨水卡片上对比清晰</li></ul></div>
+        <div class="cons"><h4>缺点</h4><ul><li>横长 logo 会被缩小很多</li><li>识别度依赖图片清晰度</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="padding:16px;background:var(--card-bg, #faf9f6);border:1px solid rgba(0,0,0,0.06);border-radius:12px;max-width:280px">
+        <div style="display:flex;align-items:start;gap:12px">
+          <div style="width:48px;height:48px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:white;border:1px solid rgba(0,0,0,0.08);flex-shrink:0">
+            <span style="font-size:10px;color:#999">logo</span>
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:14px;margin-bottom:2px">国家中小学智慧教育平台</div>
+            <span style="font-size:10px;padding:1px 4px;border-radius:4px;background:rgba(139,92,246,0.1);color:rgba(139,92,246,0.8)">官方</span>
+            <span style="font-size:10px;padding:1px 4px;border-radius:4px;background:rgba(16,185,129,0.1);color:rgb(16,185,129);margin-left:4px">免费</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. 圆形 + 白色底</h3>
+      <p>48x48 正圆形，白色背景。更柔和、更现代。类似头像风格。</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>优点</h4><ul><li>视觉更柔和现代</li><li>类似头像/品牌识别</li></ul></div>
+        <div class="cons"><h4>缺点</h4><ul><li>方形 logo 被裁切边角</li><li>横长方形 logo 损失严重</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="padding:16px;background:var(--card-bg, #faf9f6);border:1px solid rgba(0,0,0,0.06);border-radius:12px;max-width:280px">
+        <div style="display:flex;align-items:start;gap:12px">
+          <div style="width:64px;height:40px;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:white;border:1px solid rgba(0,0,0,0.08);flex-shrink:0">
+            <span style="font-size:10px;color:#999">logo-wide</span>
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:14px;margin-bottom:2px">国家中小学智慧教育平台</div>
+            <span style="font-size:10px;padding:1px 4px;border-radius:4px;background:rgba(139,92,246,0.1);color:rgba(139,92,246,0.8)">官方</span>
+            <span style="font-size:10px;padding:1px 4px;border-radius:4px;background:rgba(16,185,129,0.1);color:rgb(16,185,129);margin-left:4px">免费</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. 横长矩形 + 保持比例</h3>
+      <p>contain 模式保持原图宽高比，限制在 ~64×40 区域内。横长 logo（如 知网、书香中国）不会被压缩变形。</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>优点</h4><ul><li>保留原始比例不变形</li><li>横长 logo 辨识度高</li></ul></div>
+        <div class="cons"><h4>缺点</h4><ul><li>尺寸不统一，网格感弱</li><li>方形 logo 会显得小</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-choice="d" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="padding:16px;background:var(--card-bg, #faf9f6);border:1px solid rgba(0,0,0,0.06);border-radius:12px;max-width:280px">
+        <div style="display:flex;align-items:start;gap:12px">
+          <div style="width:56px;height:56px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg, #f8f7f4, #ffffff);border:1px solid rgba(0,0,0,0.06);box-shadow:0 1px 3px rgba(0,0,0,0.04);flex-shrink:0">
+            <span style="font-size:10px;color:#999">logo</span>
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:14px;margin-bottom:2px">国家中小学智慧教育平台</div>
+            <span style="font-size:10px;padding:1px 4px;border-radius:4px;background:rgba(139,92,246,0.1);color:rgba(139,92,246,0.8)">官方</span>
+            <span style="font-size:10px;padding:1px 4px;border-radius:4px;background:rgba(16,185,129,0.1);color:rgb(16,185,129);margin-left:4px">免费</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>D. 大方块 + 微阴影</h3>
+      <p>56×56 大圆角方块，轻微阴影增加层次。白色/浅灰渐变背景。</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>优点</h4><ul><li>视觉更有层次感</li><li>大尺寸辨识度最高</li><li>微阴影符合水墨风格</li></ul></div>
+        <div class="cons"><h4>缺点</h4><ul><li>占用更多卡片空间</li><li>小分辨率 logo 可能模糊</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>

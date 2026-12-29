@@ -1,10 +1,13 @@
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { Shield, FileCheck, Hash, Ban } from 'lucide-react'
+import { Shield, FileCheck, Hash, Ban, Megaphone, Landmark, BarChart3 } from 'lucide-react'
 
 const SIDEBAR_ITEMS = [
+  { path: '/admin/analytics', label: '数据看板', icon: BarChart3 },
   { path: '/admin/review', label: '审核队列', icon: FileCheck },
+  { path: '/admin/announcements', label: '公告管理', icon: Megaphone },
   { path: '/admin/keywords', label: '关键词管理', icon: Hash },
   { path: '/admin/forbidden-items', label: '禁止项管理', icon: Ban },
+  { path: '/admin/figures', label: '名人管理', icon: Landmark },
 ]
 
 export function AdminLayout() {

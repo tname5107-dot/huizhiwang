@@ -5,11 +5,13 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { EDUCATION_LEVELS, SUBJECTS, SORT_OPTIONS, TIME_FILTERS, type EducationLevel, type KnowledgeItem } from '@/types'
+import { EDUCATION_LEVELS, SUBJECTS, SORT_OPTIONS, TIME_FILTERS, CATEGORY_COLORS, type EducationLevel, type KnowledgeItem } from '@/types'
 import { Pagination } from '@/components/ui/pagination'
 import { AuthorLine, ListItemCard, SkeletonCard, EmptyState, ErrorRetry } from '@/components/common'
 import { useFetch } from '@/hooks/useFetch'
 import { BookOpen, Search, FileText, Bookmark, Star } from 'lucide-react'
+import { BrushRevealHeading } from '@/animations'
+import { AIFloatingButton } from '@/components/ai/AIFloatingButton'
 
 interface KnowledgeResponse {
   items?: KnowledgeItem[]
@@ -51,11 +53,11 @@ export function ZhiZhiWuPage() {
     <div>
       {/* Title */}
       <div className="mb-2">
-        <h1 className="text-3xl font-bold font-[family-name:var(--font-heading)] flex items-center gap-2">
+        <BrushRevealHeading as="h1" className="text-3xl font-bold font-heading flex items-center gap-2">
           <BookOpen className="w-7 h-7 text-primary" />
           知无涯
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1 ml-9 italic">
+        </BrushRevealHeading>
+        <p className="text-sm mt-1 ml-9 italic font-[family-name:var(--font-display)]" style={{ color: '#3E2723', opacity: 0.7 }}>
           我生也有涯，而知也无涯
         </p>
       </div>
@@ -68,12 +70,12 @@ export function ZhiZhiWuPage() {
             placeholder="搜索知识..."
             value={search}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
-            className="pl-9 bg-secondary/30 border-0"
+            className="pl-9 bg-card/95 backdrop-blur-sm border border-border/50"
           />
         </div>
         <div className="flex gap-2">
           <Select value={sort} onValueChange={(v: string | null) => setSort(v ?? 'newest')}>
-            <SelectTrigger size="sm" className="bg-secondary/30 border-0 gap-1 text-xs h-8">
+            <SelectTrigger size="sm" className="bg-card/90 backdrop-blur-sm border border-border/40 gap-1 text-xs h-8">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -83,7 +85,7 @@ export function ZhiZhiWuPage() {
             </SelectContent>
           </Select>
           <Select value={time} onValueChange={(v: string | null) => setTime(v ?? 'all')}>
-            <SelectTrigger size="sm" className="bg-secondary/30 border-0 gap-1 text-xs h-8">
+            <SelectTrigger size="sm" className="bg-card/90 backdrop-blur-sm border border-border/40 gap-1 text-xs h-8">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -98,7 +100,7 @@ export function ZhiZhiWuPage() {
       {/* Education Level Tabs */}
       <div className="mb-4">
         <Tabs value={level} onValueChange={(v: string) => { setLevel(v); setSubject('') }}>
-          <TabsList className="bg-secondary/50 flex-wrap h-auto gap-1 p-1">
+          <TabsList variant="line" className="bg-transparent flex-wrap h-auto gap-0.5">
             <TabsTrigger value="all" className="text-sm">全部学段</TabsTrigger>
             {EDUCATION_LEVELS.map(l => (
               <TabsTrigger key={l.value} value={l.value} className="text-sm">{l.label}</TabsTrigger>
@@ -142,17 +144,17 @@ export function ZhiZhiWuPage() {
           {items.map((item, i) => (
             <ListItemCard key={item.id} onClick={() => navigate(`/zhizhiwu/${item.id}`)} delay={i * 60}>
               <div className="flex items-center gap-2 mb-2">
-                <Badge variant="secondary" className="text-[10px] font-normal bg-primary/8 text-primary">
+                <Badge variant="secondary" className={`text-xs font-normal border ${CATEGORY_COLORS[item.educationLevel] || 'bg-primary/8 text-primary'}`}>
                   {EDUCATION_LEVELS.find(l => l.value === item.educationLevel)?.label}
                 </Badge>
-                <Badge variant="outline" className="text-[10px] font-normal">{item.subject}</Badge>
+                <Badge variant="outline" className="text-xs font-normal">{item.subject}</Badge>
                 {item.type === 'file' && (
-                  <Badge variant="outline" className="text-[10px] font-normal gap-1">
+                  <Badge variant="outline" className="text-xs font-normal gap-1">
                     <FileText className="w-2.5 h-2.5" />文件
                   </Badge>
                 )}
                 {item.featured && (
-                  <Badge className="text-[10px] font-normal gap-1 bg-amber-500/15 text-amber-600 border-amber-500/20">
+                  <Badge className="text-xs font-normal gap-1 bg-[#F59E0B]/10 text-[#F59E0B] border-[#F59E0B]/25">
                     <Star className="w-2.5 h-2.5" />精华
                   </Badge>
                 )}
@@ -174,6 +176,7 @@ export function ZhiZhiWuPage() {
         </div>
       )}
       <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+      <AIFloatingButton module="knowledge" />
     </div>
   )
 }

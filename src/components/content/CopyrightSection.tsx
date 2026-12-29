@@ -1,6 +1,6 @@
 import { Card, CardContent } from '@/components/ui/card'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
-import { Shield, FileText, BookOpen, Gift, CreditCard } from 'lucide-react'
+import { Shield, FileText, BookOpen, Gift, CreditCard, Scale, AlertTriangle } from 'lucide-react'
 
 interface Category {
   id: string
@@ -79,12 +79,12 @@ export function CopyrightSection() {
       <Card className="border-0 shadow-sm bg-gradient-to-b from-secondary/20 via-transparent to-transparent">
         <CardContent className="p-6 md:p-10">
           <div className="text-center mb-8">
-            <h2 className="text-2xl font-semibold font-[family-name:var(--font-heading)] mb-2">
-              📋 内容版权声明
+            <h2 className="text-2xl font-semibold font-heading mb-2 flex items-center justify-center gap-2">
+              <Scale className="w-6 h-6 text-primary" />
+              内容版权声明
             </h2>
             <p className="text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-              在汇知网分享知识前，请确认你的内容属于以下任一类别。
-              标记 <span className="text-green-600 font-medium">🟢</span> 的类别均可在本平台自由分享。
+              在汇知网分享知识前，请确认你的内容属于以下任一类别，均可自由分享。
             </p>
           </div>
 
@@ -97,7 +97,7 @@ export function CopyrightSection() {
               >
                 <AccordionTrigger className="hover:no-underline py-4">
                   <div className="flex items-center gap-3 text-left">
-                    <span className="text-green-600 shrink-0">🟢</span>
+                    <span className="text-primary shrink-0">{cat.icon}</span>
                     <div>
                       <span className="text-sm md:text-base font-medium">{cat.title}</span>
                       <p className="text-xs text-muted-foreground font-normal mt-0.5 hidden sm:block">
@@ -129,9 +129,9 @@ export function CopyrightSection() {
                     </div>
                   )}
                   {cat.note && (
-                    <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm">
-                      <span className="shrink-0 text-amber-500">⚠️</span>
-                      <p className="text-amber-800 text-xs md:text-sm">{cat.note}</p>
+                    <div className="flex items-start gap-2 p-3 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/25 text-sm">
+                      <AlertTriangle className="w-4 h-4 shrink-0 text-[#F59E0B]" />
+                      <p className="text-[#B45309] text-xs md:text-sm">{cat.note}</p>
                     </div>
                   )}
                 </AccordionContent>

@@ -63,14 +63,14 @@ export function FileViewer({ fileUrl, fileName, fileType, knowledgeId }: FileVie
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold font-[family-name:var(--font-heading)]">{fileName}</h3>
+          <h3 className="text-lg font-semibold font-heading">{fileName}</h3>
           <a href={fileUrl} download={fileName}>
             <Button variant="outline" size="sm" className="gap-1.5">
               <Download className="w-3.5 h-3.5" />下载
             </Button>
           </a>
         </div>
-        <img src={fileUrl} alt={fileName} className="w-full rounded-xl shadow-sm" />
+        <img src={fileUrl} alt={fileName} loading="lazy" className="w-full rounded-xl shadow-sm" />
       </div>
     )
   }
@@ -79,7 +79,7 @@ export function FileViewer({ fileUrl, fileName, fileType, knowledgeId }: FileVie
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold font-[family-name:var(--font-heading)]">{fileName}</h3>
+          <h3 className="text-lg font-semibold font-heading">{fileName}</h3>
           <div className="flex items-center gap-2">
             {knowledgeId && (
               <Button variant="ghost" size="sm" onClick={() => setShowSearch(!showSearch)} className="gap-1.5">
@@ -153,7 +153,7 @@ export function FileViewer({ fileUrl, fileName, fileType, knowledgeId }: FileVie
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h3 className="text-lg font-semibold font-[family-name:var(--font-heading)]">{fileName}</h3>
+          <h3 className="text-lg font-semibold font-heading">{fileName}</h3>
           <div className="flex items-center gap-2">
             {knowledgeId && (
               <Button variant="ghost" size="sm" onClick={() => setShowSearch(!showSearch)} className="gap-1.5">
@@ -230,7 +230,7 @@ export function FileViewer({ fileUrl, fileName, fileType, knowledgeId }: FileVie
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <FileText className="w-5 h-5 text-primary" />
-          <h3 className="text-lg font-semibold font-[family-name:var(--font-heading)]">{fileName}</h3>
+          <h3 className="text-lg font-semibold font-heading">{fileName}</h3>
         </div>
         <a href={fileUrl} download={fileName}>
           <Button variant="outline" size="sm" className="gap-1.5">
@@ -258,7 +258,7 @@ export function ExtractedTextViewer({ text, fileName }: { text: string; fileName
       <CardContent className="p-6">
         <div className="flex items-center gap-2 mb-3">
           <Image className="w-4 h-4 text-primary" />
-          <h3 className="text-sm font-semibold font-[family-name:var(--font-heading)]">{fileName} — 文本内容</h3>
+          <h3 className="text-sm font-semibold font-heading">{fileName} — 文本内容</h3>
         </div>
         <div className="text-sm leading-relaxed whitespace-pre-wrap max-h-[500px] overflow-y-auto bg-secondary/10 rounded-lg p-4">
           {text.slice(0, 10000)}

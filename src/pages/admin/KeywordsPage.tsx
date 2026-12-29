@@ -15,9 +15,9 @@ interface Keyword {
 
 const SEVERITY_LABELS: Record<string, string> = { forbid: '禁止', suspect: '可疑', safe: '安全' }
 const SEVERITY_COLORS: Record<string, string> = {
-  forbid: 'bg-red-500/15 text-red-600',
+  forbid: 'bg-[#EF4444]/10 text-[#EF4444]',
   suspect: 'bg-yellow-500/15 text-yellow-600',
-  safe: 'bg-green-500/15 text-green-600',
+  safe: 'bg-[#00FF88]/[0.12] text-[#00FF88]',
 }
 
 export function KeywordsPage() {
@@ -66,7 +66,7 @@ export function KeywordsPage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold font-[family-name:var(--font-heading)] flex items-center gap-2">
+        <h1 className="text-2xl font-bold font-heading flex items-center gap-2">
           <Hash className="w-6 h-6 text-primary" />
           关键词管理
         </h1>
@@ -77,7 +77,7 @@ export function KeywordsPage() {
       </div>
 
       {showForm && (
-        <Card className="border-0 shadow-sm mb-4">
+        <Card className="mb-4">
           <CardContent className="p-4 space-y-3">
             <div className="grid grid-cols-3 gap-3">
               <Input placeholder="关键词" value={form.word} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(p => ({ ...p, word: e.target.value }))} className="bg-secondary/20 border-0" />
@@ -104,7 +104,7 @@ export function KeywordsPage() {
       {loading ? (
         <div className="space-y-2">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Card key={i} className="animate-pulse border-0 shadow-sm">
+            <Card key={i} className="animate-pulse ">
               <CardContent className="p-4 h-10" />
             </Card>
           ))}
@@ -114,7 +114,7 @@ export function KeywordsPage() {
       ) : (
         <div className="space-y-1">
           {keywords.map(kw => (
-            <Card key={kw.id} className="border-0 shadow-sm">
+            <Card key={kw.id}>
               <CardContent className="p-3 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <span className="font-medium text-sm">{kw.word}</span>

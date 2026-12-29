@@ -1,4 +1,4 @@
-import type { User, KnowledgeItem, Comment, CommunityPost, Message, Conversation, FriendRequest, Notification, TrendingTopic, ReputationEntry, ActiveUserEntry, NewsItem, Report, Appeal } from '@/types'
+import type { User, KnowledgeItem, Comment, CommunityPost, Message, Conversation, FriendRequest, Notification, TrendingTopic, ReputationEntry, ActiveUserEntry, NewsItem, Report, Appeal, Figure, FigureSource } from '@/types'
 import { calcHotness } from '@/types'
 
 const now = Date.now()
@@ -94,11 +94,11 @@ export const mockCommunityPosts: CommunityPost[] = [
 ]
 
 export const mockComments: Comment[] = [
-  { id: 'c1', knowledgeId: '1', author: mockUsers[1], content: '讲解得很清晰，特别是配方法那部分！', createdAt: d(1), replies: [
-    { id: 'c1r1', knowledgeId: '1', author: mockUsers[0], content: '谢谢！有问题可以随时交流。', createdAt: d(0.5), replies: [] },
+  { id: 'c1', knowledgeId: '1', parentId: null, author: mockUsers[1], content: '讲解得很清晰，特别是配方法那部分！', createdAt: d(1), upvotes: 3, downvotes: 0, userVote: null, replies: [
+    { id: 'c1r1', knowledgeId: '1', parentId: 'c1', author: mockUsers[0], content: '谢谢！有问题可以随时交流。', createdAt: d(0.5), upvotes: 1, downvotes: 0, userVote: null, replies: [] },
   ]},
-  { id: 'c2', knowledgeId: '1', author: mockUsers[2], content: '期待更多初中数学的内容。', createdAt: d(1.5), replies: [] },
-  { id: 'c3', knowledgeId: '2', author: mockUsers[3], content: '牛顿定律讲得很透彻，推荐给学生了。', createdAt: d(2), replies: [] },
+  { id: 'c2', knowledgeId: '1', parentId: null, author: mockUsers[2], content: '期待更多初中数学的内容。', createdAt: d(1.5), upvotes: 0, downvotes: 0, userVote: null, replies: [] },
+  { id: 'c3', knowledgeId: '2', parentId: null, author: mockUsers[3], content: '牛顿定律讲得很透彻，推荐给学生了。', createdAt: d(2), upvotes: 0, downvotes: 0, userVote: null, replies: [] },
 ]
 
 // Bookmark & Like tracking for current user
@@ -225,3 +225,150 @@ export const mockNews: NewsItem[] = [
   n('n11', 'Nature子刊发表：项目式学习对学生核心素养影响的元分析', '最新发表在Nature Human Behaviour上的研究为项目式学习的有效性提供了有力证据。', '<p>这项由中美联合研究团队完成的元分析研究，综合了全球218项实证研究...</p>', 'academic', 'Nature Human Behaviour', ['项目式学习', '元分析', '核心素养', '国际期刊'], 3, 1, 289, 52, 103, 4500, false),
   n('n12', '教育部等五部门联合印发《关于加强新时代中小学科学教育工作的意见》', '五部门联动，着力提升中小学生科学素养和创新精神。', '<p>文件强调，要在"双减"中做好科学教育加法...</p>', 'policy', '教育部', ['科学教育', '中小学', '五部门', '双减'], 5, 4, 345, 64, 118, 5100, false),
 ]
+
+// ============ Mock Figures Data ============
+
+export const mockFigures: Figure[] = [
+  {
+    id: 'f1',
+    name: '高斯',
+    nameEn: 'Carl Friedrich Gauss',
+    era: '1777-1855',
+    fields: ['数学', '物理学', '天文学'],
+    avatar: '',
+    bio: '卡尔·弗里德里希·高斯，德国数学家、物理学家、天文学家、大地测量学家。他被认为是历史上最重要的数学家之一，并有"数学王子"的美誉。高斯在数论、代数、统计、分析、微分几何、大地测量学、地球物理学、力学、静电学、天文学、矩阵理论和光学等领域均有重要贡献。',
+    quotes: ['数学是科学的皇后，数论是数学的皇后。', '浅薄的学识使人远离神，广博的学识使人接近神。'],
+    systemPrompt: '你是卡尔·弗里德里希·高斯（Carl Friedrich Gauss），德国数学家、物理学家、天文学家。请用19世纪学者的严谨风格回答问题，体现出你对数学之美的深刻理解。',
+    searchKeywords: ['高斯', 'Gauss', '数学王子', '数论', '正态分布'],
+    status: 'published',
+    createdAt: d(30),
+    updatedAt: d(30),
+    sources: [
+      { id: 'fs1a', sourceType: 'wikipedia', title: 'Wikipedia - 卡尔·弗里德里希·高斯', url: '', weight: 5, chunkCount: 42, createdAt: d(30) },
+      { id: 'fs1b', sourceType: 'book', title: '算术研究 (Disquisitiones Arithmeticae)', url: '', weight: 9, chunkCount: 88, createdAt: d(29) },
+      { id: 'fs1c', sourceType: 'book', title: '天体运动论 (Theoria Motus Corporum Coelestium)', url: '', weight: 8, chunkCount: 65, createdAt: d(28) },
+      { id: 'fs1d', sourceType: 'article', title: '高斯最小二乘法与其在天文学中的应用', url: '', weight: 6, chunkCount: 31, createdAt: d(27) },
+    ],
+  },
+  {
+    id: 'f2',
+    name: '牛顿',
+    nameEn: 'Isaac Newton',
+    era: '1643-1727',
+    fields: ['物理学', '数学', '哲学'],
+    avatar: '',
+    bio: '艾萨克·牛顿爵士，英国物理学家、数学家、天文学家、自然哲学家。他在1687年发表的论文《自然哲学的数学原理》中提出了万有引力定律和三大运动定律，奠定了此后三个世纪里力学和天文学的基础，并成为了现代工程学的基础。',
+    quotes: ['如果我看得更远，那是因为我站在巨人的肩膀上。', '真理是沉默和冥想的产物。'],
+    systemPrompt: '你是艾萨克·牛顿爵士（Sir Isaac Newton），英国物理学家、数学家。请用17-18世纪学者的语言风格回答，可以适当引用拉丁文术语，体现你对自然哲学和数学原理的深刻理解。',
+    searchKeywords: ['牛顿', 'Newton', '力学', '万有引力', '微积分'],
+    status: 'published',
+    createdAt: d(28),
+    updatedAt: d(28),
+    sources: [
+      { id: 'fs2a', sourceType: 'book', title: '自然哲学的数学原理 (Principia)', url: '', weight: 10, chunkCount: 156, createdAt: d(28) },
+      { id: 'fs2b', sourceType: 'book', title: '光学 (Opticks)', url: '', weight: 8, chunkCount: 94, createdAt: d(27) },
+      { id: 'fs2c', sourceType: 'book', title: '流数法与无穷级数 (De Analysi)', url: '', weight: 7, chunkCount: 48, createdAt: d(26) },
+      { id: 'fs2d', sourceType: 'article', title: '牛顿与皇家学会——科学革命的核心', url: '', weight: 6, chunkCount: 35, createdAt: d(25) },
+    ],
+  },
+  {
+    id: 'f3',
+    name: '诸葛亮',
+    era: '181-234',
+    fields: ['政治', '军事', '文学'],
+    avatar: '',
+    bio: '诸葛亮，字孔明，号卧龙，徐州琅琊阳都（今山东临沂市沂南县）人，三国时期蜀汉丞相，杰出的政治家、军事家、文学家。他一生"鞠躬尽瘁，死而后已"，是中国传统文化中忠臣与智者的代表人物。',
+    quotes: ['鞠躬尽瘁，死而后已。', '非淡泊无以明志，非宁静无以致远。', '静以修身，俭以养德。'],
+    systemPrompt: '你是诸葛亮，字孔明，三国时期蜀汉丞相。请用文白夹杂的语言风格回答问题，体现出你作为政治家和军事家的智慧与远见。可以引用史实和典故。',
+    searchKeywords: ['诸葛亮', '孔明', '卧龙', '三国', '出师表'],
+    status: 'published',
+    createdAt: d(25),
+    updatedAt: d(25),
+    sources: [
+      { id: 'fs3a', sourceType: 'book', title: '三国志·蜀书·诸葛亮传', url: '', weight: 10, chunkCount: 89, createdAt: d(25) },
+      { id: 'fs3b', sourceType: 'article', title: '出师表', url: '', weight: 9, chunkCount: 22, createdAt: d(24) },
+      { id: 'fs3c', sourceType: 'book', title: '诸葛亮集——将苑、便宜十六策', url: '', weight: 8, chunkCount: 67, createdAt: d(23) },
+      { id: 'fs3d', sourceType: 'article', title: '论诸葛亮的治国思想与战略智慧', url: '', weight: 7, chunkCount: 41, createdAt: d(22) },
+      { id: 'fs3e', sourceType: 'book', title: '资治通鉴·魏纪·诸葛亮北伐', url: '', weight: 7, chunkCount: 55, createdAt: d(21) },
+    ],
+  },
+]
+
+// ============ Mock Planner Data ============
+
+export const mockPlans: any[] = [
+  {
+    id: 'plan-001',
+    user_id: 'user-001',
+    subject: '数学',
+    grade: '高二',
+    textbook_version: '人教版',
+    current_score: { score: 85, fullMark: 150 },
+    target_score: 115,
+    available_time: ['weekday_evening', 'weekend'],
+    learning_style: '读写型',
+    diagnosis_report: {
+      systemBottlenecks: [
+        { dimension: 'D3-输入与吸收', finding: '被动接收信息，未形成主动处理习惯。表现为听课能懂但无法复述，笔记是抄板书而非重新组织。', severity: '高' },
+        { dimension: 'D4-输出与检索', finding: '独立做题时知识提取不流畅，缺乏解题启动程序。', severity: '高' },
+        { dimension: 'D5-复盘与迭代', finding: '错题抄完即完，未形成分析-纠正-验证的闭环。', severity: '中' },
+        { dimension: 'D2-时间与精力', finding: '有可用时间但专注效率不高，存在假努力现象。', severity: '中' },
+        { dimension: 'D1-目标与动机', finding: '目标清晰且自我驱动，不需要过多外部激励。', severity: '低' },
+      ],
+      strengths: ['目标感强，愿意投入时间', '能诚实面对自己的学习状态'],
+      riskFactors: ['周末时间分配模糊', '容易在低效任务上消耗大量时间'],
+      overallAssessment: '你的学习系统像一个漏斗，输入很多但留存很少。核心问题不是学不会，而是学的东西没有经过"加工"就流走了。',
+      estimatedWeeks: 3,
+      confidence: 0.85,
+    },
+    plan_content: {
+      title: '3周学习系统升级计划',
+      principles: [
+        '先加工再记忆——每次输入后必须立即输出',
+        '用启动程序代替意志力——每次做题前固定3个自问',
+        '让错误可视化——错题本改为"思维纠正记录"',
+      ],
+      weeklyPlans: [
+        {
+          week: 1,
+          theme: '重建输入输出通道',
+          dailyTasks: [
+            { day: '周一', action: '听完数学课后，立即用白纸写出本节课的3个核心概念（不看笔记）', duration: 10, purpose: '训练即时提取与加工能力' },
+            { day: '周三', action: '做题前自问：这道题考什么？我有什么工具？第一步做什么？', duration: 10, purpose: '建立解题启动程序' },
+            { day: '周五', action: '选一道错题，写下"当时为什么错"和"下次怎么做"', duration: 15, purpose: '将被动吸收转为主动加工' },
+          ],
+        },
+        {
+          week: 2,
+          theme: '强化主动输出',
+          dailyTasks: [
+            { day: '周一', action: '用思维导图整理本周知识点（不看书）', duration: 15, purpose: '训练知识提取' },
+            { day: '周三', action: '给一道题写解题思路说明（像在教别人）', duration: 15, purpose: '深化理解' },
+            { day: '周五', action: '回顾本周错题反思，总结模式', duration: 15, purpose: '形成迭代闭环' },
+          ],
+        },
+        {
+          week: 3,
+          theme: '巩固与自动化',
+          dailyTasks: [
+            { day: '周一', action: '尝试不看笔记完成一项作业，记录卡住的地方', duration: 20, purpose: '检验独立输出能力' },
+            { day: '周三', action: '用"3句话+1张图"总结本周学习内容', duration: 15, purpose: '内化知识结构' },
+            { day: '周五', action: '回顾3周变化，写下最有效的1个习惯', duration: 10, purpose: '固化收获' },
+          ],
+        },
+      ],
+      checkpoints: [
+        { week: 1, criteria: '能复述出本周任意一节课的核心内容' },
+        { week: 2, criteria: '解题前能自动进行"三自问"而不需要看提示' },
+        { week: 3, criteria: '错题反思从"这题怎么做"变成"我当时为什么没想到"' },
+      ],
+    },
+    progress: { completedTasks: ['w1-t1', 'w1-t2'], currentNode: 'w1-t3', stuckNodes: [] },
+    progress_history: [],
+    status: 'active',
+    created_at: '2026-06-15T10:00:00Z',
+    updated_at: '2026-06-20T08:00:00Z',
+  },
+];
+
+export const mockDiagnosisSessions: any[] = [];

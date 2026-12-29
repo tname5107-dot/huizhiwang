@@ -1,0 +1,25 @@
+- generic [ref=e4]:
+  - generic [ref=e5]:
+    - img [ref=e7]
+    - heading "汇知网" [level=1] [ref=e9]
+    - paragraph [ref=e10]: 探索知识的无限可能
+  - generic [ref=e11]:
+    - tablist [ref=e14]:
+      - tab "登录" [selected] [ref=e15]:
+        - img
+        - text: 登录
+      - tab "注册" [ref=e16]:
+        - img
+        - text: 注册
+    - generic [ref=e17]:
+      - generic [ref=e18]:
+        - generic [ref=e19]: 用户名
+        - textbox "用户名" [ref=e20]:
+          - /placeholder: 输入用户名
+      - generic [ref=e21]:
+        - generic [ref=e22]: 密码
+        - textbox "密码" [ref=e23]:
+          - /placeholder: 输入密码
+      - button "登录" [ref=e24]:
+        - text: 登录
+        - img

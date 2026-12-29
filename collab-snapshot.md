@@ -1,0 +1,166 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - link "汇知网" [ref=e7] [cursor=pointer]:
+          - /url: /
+          - img [ref=e9]
+          - generic [ref=e11]: 汇知网
+        - navigation [ref=e12]:
+          - link "首页" [ref=e13] [cursor=pointer]:
+            - /url: /
+            - img [ref=e14]
+            - generic [ref=e17]: 首页
+          - link "知无涯" [ref=e18] [cursor=pointer]:
+            - /url: /zhizhiwu
+            - img [ref=e19]
+            - generic [ref=e21]: 知无涯
+          - link "资讯" [ref=e22] [cursor=pointer]:
+            - /url: /news
+            - img [ref=e23]
+            - generic [ref=e26]: 资讯
+          - link "社区" [ref=e27] [cursor=pointer]:
+            - /url: /community
+            - img [ref=e28]
+            - generic [ref=e33]: 社区
+          - link "协作" [ref=e34] [cursor=pointer]:
+            - /url: /collaboration
+            - img [ref=e35]
+            - generic [ref=e40]: 协作
+      - generic [ref=e42]:
+        - img [ref=e43]
+        - textbox "全站搜索..." [ref=e46]
+      - generic [ref=e47]:
+        - button "发布" [ref=e48]:
+          - img
+          - generic [ref=e49]: 发布
+        - button [ref=e50]:
+          - img
+        - button [ref=e51]:
+          - img
+        - button "te" [ref=e52]:
+          - generic [ref=e54] [cursor=pointer]: te
+  - main [ref=e55]:
+    - generic [ref=e57]:
+      - generic [ref=e58]:
+        - generic [ref=e59]:
+          - heading "协作" [level=1] [ref=e60]:
+            - img [ref=e61]
+            - text: 协作
+          - paragraph [ref=e66]: 找老师、找学生、找同学、找伙伴，一起学习进步
+        - button "发布协作" [ref=e67]:
+          - img
+          - text: 发布协作
+      - generic [ref=e68]:
+        - generic [ref=e69]:
+          - img [ref=e70]
+          - textbox "搜索协作..." [ref=e73]
+        - generic [ref=e74]:
+          - combobox [ref=e75]:
+            - generic [ref=e76]: newest
+            - img: ▼
+          - textbox [ref=e77]: newest
+          - combobox [ref=e78]:
+            - generic [ref=e79]: all
+            - img: ▼
+          - textbox [ref=e80]: all
+      - generic [ref=e81]:
+        - generic [ref=e82]:
+          - tablist [ref=e84]:
+            - tab "全部" [selected] [ref=e85]
+            - tab "找老师" [ref=e86]:
+              - img
+              - text: 找老师
+            - tab "找学生" [ref=e87]:
+              - img
+              - text: 找学生
+            - tab "找同学" [ref=e88]:
+              - img
+              - text: 找同学
+            - tab "找伙伴" [ref=e89]:
+              - img
+              - text: 找伙伴
+          - generic [ref=e168]:
+            - generic [ref=e169] [cursor=pointer]:
+              - generic [ref=e171]:
+                - img
+                - text: 找伙伴
+              - generic [ref=e172]: 测试找伙伴功能修复
+              - generic [ref=e174]:
+                - generic [ref=e175]:
+                  - generic [ref=e177]: s
+                  - generic [ref=e178]: sweetfish
+                  - generic [ref=e179]: ·
+                  - generic [ref=e180]: 2026/5/29
+                - generic [ref=e181]:
+                  - generic [ref=e182]:
+                    - img [ref=e183]
+                    - text: "0"
+                  - generic [ref=e185]:
+                    - img [ref=e186]
+                    - text: "0"
+                  - generic [ref=e188]:
+                    - img [ref=e189]
+                    - text: "12"
+            - generic [ref=e192] [cursor=pointer]:
+              - generic [ref=e194]:
+                - img
+                - text: 找老师
+              - generic [ref=e195]: 找数学老师
+              - generic [ref=e196]: 高中数学
+              - generic [ref=e198]:
+                - generic [ref=e199]:
+                  - generic [ref=e201]: t
+                  - generic [ref=e202]: ty
+                  - generic [ref=e203]: ·
+                  - generic [ref=e204]: 2026/5/29
+                - generic [ref=e205]:
+                  - generic [ref=e206]:
+                    - img [ref=e207]
+                    - text: "0"
+                  - generic [ref=e209]:
+                    - img [ref=e210]
+                    - text: "0"
+                  - generic [ref=e212]:
+                    - img [ref=e213]
+                    - text: "14"
+        - generic [ref=e111]:
+          - generic [ref=e112]:
+            - generic [ref=e113]:
+              - generic [ref=e114]:
+                - img [ref=e115]
+                - text: 口碑排行榜
+              - generic [ref=e117]: 各分类评分最高的用户
+            - paragraph [ref=e119]: 暂无评价数据
+          - generic [ref=e120]:
+            - generic [ref=e122]: 分类说明
+            - generic [ref=e123]:
+              - generic [ref=e124]:
+                - img [ref=e126]
+                - generic [ref=e129]:
+                  - paragraph [ref=e130]: 找老师
+                  - paragraph [ref=e131]: 寻找经验丰富的老师进行一对一辅导
+              - generic [ref=e132]:
+                - img [ref=e134]
+                - generic [ref=e139]:
+                  - paragraph [ref=e140]: 找学生
+                  - paragraph [ref=e141]: 老师或辅导者寻找学习者的机会
+              - generic [ref=e142]:
+                - img [ref=e144]
+                - generic [ref=e146]:
+                  - paragraph [ref=e147]: 找同学
+                  - paragraph [ref=e148]: 寻找一起学习、互相监督的同学
+              - generic [ref=e149]:
+                - img [ref=e151]
+                - generic [ref=e156]:
+                  - paragraph [ref=e157]: 找伙伴
+                  - paragraph [ref=e158]: 寻找志同道合的学习伙伴或兴趣搭档
+  - contentinfo [ref=e159]:
+    - generic [ref=e161]:
+      - generic [ref=e162]:
+        - generic [ref=e163]: 汇知网
+        - generic [ref=e164]: — 让知识自由流动
+      - generic [ref=e165]:
+        - link "内容规范" [ref=e166] [cursor=pointer]:
+          - /url: /#copyright
+        - generic [ref=e167]: © 2026

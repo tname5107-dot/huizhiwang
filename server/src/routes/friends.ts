@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { pool } from '../db/pool.js'
 import { authenticate } from '../middleware/auth.js'
+import { createNotification } from '../services/notificationService.js'
 
 export const friendsRouter = Router()
 
@@ -9,7 +10,7 @@ friendsRouter.get('/', authenticate, async (req, res) => {
     const { rows } = await pool.query(
       `SELECT f.id, f.from_id AS "fromId", f.to_id AS "toId", f.status,
               f.created_at AS "createdAt",
-              u.username, u.avatar, u.bio
+              u.id AS "friendUserId", u.username, u.avatar, u.bio
        FROM friends f JOIN users u ON (CASE WHEN f.from_id = $1 THEN f.to_id ELSE f.from_id END) = u.id
        WHERE (f.from_id = $1 OR f.to_id = $1) AND f.status = 'accepted'`,
       [req.user!.userId]
@@ -40,6 +41,13 @@ friendsRouter.post('/request', authenticate, async (req, res) => {
   try {
     const { toId } = req.body
     if (!toId) { res.status(400).json({ error: '缺少参数' }); return }
+
+    // Check if blocked by target
+    const { rows: [blocked] } = await pool.query(
+      'SELECT 1 FROM blocks WHERE blocker_id = $1 AND blocked_id = $2', [toId, req.user!.userId]
+    )
+    if (blocked) { res.status(403).json({ error: '无法添加好友' }); return }
+
     await pool.query(
       'INSERT INTO friends (from_id, to_id) VALUES ($1, $2) ON CONFLICT (from_id, to_id) DO NOTHING',
       [req.user!.userId, toId]
@@ -47,11 +55,13 @@ friendsRouter.post('/request', authenticate, async (req, res) => {
 
     const { rows: [fromUser] } = await pool.query('SELECT username FROM users WHERE id = $1', [req.user!.userId])
 
-    await pool.query(
-      `INSERT INTO notifications (user_id, type, from_user_id, message, link)
-       VALUES ($1, 'friend_request', $2, $3, '/profile')`,
-      [toId, req.user!.userId, `${fromUser.username} 请求添加你为好友`]
-    )
+    createNotification({
+      userId: toId,
+      type: 'friend_request',
+      fromUserId: req.user!.userId,
+      message: `${fromUser.username} 请求添加你为好友`,
+      link: '/profile',
+    })
 
     res.json({ ok: true })
   } catch (err) {

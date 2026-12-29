@@ -145,7 +145,7 @@ export function EditProfileDialog({ open, onClose }: Props) {
                     className="sr-only"
                   />
                 </label>
-                <p className="text-[11px] text-muted-foreground">或填写下方链接</p>
+                <p className="text-xs text-muted-foreground">或填写下方链接</p>
               </div>
             </div>
           </div>

@@ -1,0 +1,85 @@
+<h2>设置页面 — 布局方案</h2>
+<p class="subtitle">新路由 <code>/settings</code>，包含修改密码、邮箱绑定与验证</p>
+
+<div class="split">
+  <div class="mockup">
+    <div class="mockup-header">方案 A: 标签页式</div>
+    <div class="mockup-body">
+      <div class="mock-nav" style="margin-bottom:16px;">个人资料 | 账号安全 | 通知偏好</div>
+      <div style="padding:0 8px;">
+        <h3 style="margin-bottom:16px;">账号安全</h3>
+
+        <div style="margin-bottom:16px;padding:12px;border:1px solid var(--border);border-radius:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div><b>邮箱</b><p style="font-size:13px;color:var(--muted-foreground);">用于找回密码和重要通知</p></div>
+            <span style="font-size:13px;color:var(--muted-foreground);">user@example.com <span style="color:green;">✓</span></span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;padding:12px;border:1px solid var(--border);border-radius:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div><b>修改密码</b><p style="font-size:13px;color:var(--muted-foreground);">定期更换密码保护账号</p></div>
+            <button class="mock-button">修改</button>
+          </div>
+        </div>
+
+        <div style="padding:12px;border:1px solid var(--border);border-radius:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div><b>登录历史</b><p style="font-size:13px;color:var(--muted-foreground);">查看最近登录记录</p></div>
+            <button class="mock-button">查看</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mockup">
+    <div class="mockup-header">方案 B: 单列垂直式</div>
+    <div class="mockup-body">
+      <div style="padding:0 8px;">
+        <div style="margin-bottom:24px;">
+          <h3 style="font-size:15px;color:var(--muted-foreground);margin-bottom:8px;text-transform:uppercase;">个人资料</h3>
+          <div style="padding:12px;border:1px solid var(--border);border-radius:8px;">
+            <div class="placeholder" style="width:64px;height:64px;border-radius:50%;margin-bottom:8px;">头像</div>
+            <div class="mock-input" style="margin-bottom:8px;">用户名</div>
+            <div class="mock-input" style="margin-bottom:8px;">个人简介</div>
+            <div class="mock-input">技能标签</div>
+          </div>
+        </div>
+        <div style="margin-bottom:24px;">
+          <h3 style="font-size:15px;color:var(--muted-foreground);margin-bottom:8px;text-transform:uppercase;">账号安全</h3>
+          <div style="border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+            <div style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);">
+              <span>邮箱</span>
+              <span style="font-size:13px;color:var(--muted-foreground);">未绑定</span>
+            </div>
+            <div style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);">
+              <span>修改密码</span>
+              <span style="font-size:13px;color:var(--muted-foreground);">····</span>
+            </div>
+            <div style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
+              <span>登录记录</span>
+              <span style="font-size:13px;color:var(--muted-foreground);">3 台设备</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>标签页式</h3>
+      <p>顶部 tabs 切换分类，每页内容较少。类似 GitHub Settings。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>单列垂直式</h3>
+      <p>所有设置项在一页中垂直排列，分区标题隔开。滚动即可查看全部，一目了然。</p>
+    </div>
+  </div>
+</div>

@@ -38,26 +38,40 @@ likesRouter.get('/', authenticate, async (req, res) => {
   }
 })
 
+// Atomic toggle: DELETE → INSERT → update count, all in one CTE (no race condition)
 likesRouter.post('/:id', authenticate, async (req, res) => {
   try {
     const { id } = req.params
-    const { rows: existing } = await pool.query(
-      'SELECT id FROM likes WHERE user_id = $1 AND content_id = $2',
-      [req.user!.userId, id]
+    const userId = req.user!.userId
+
+    const { rows } = await pool.query(
+      `WITH removed AS (
+         DELETE FROM likes WHERE user_id = $1 AND content_id = $2
+         RETURNING 1 AS n
+       ),
+       inserted AS (
+         INSERT INTO likes (user_id, content_id)
+         SELECT $1, $2 WHERE NOT EXISTS (SELECT 1 FROM removed)
+         ON CONFLICT (user_id, content_id) DO NOTHING
+         RETURNING 1 AS n
+       ),
+       delta AS (
+         SELECT CASE
+           WHEN EXISTS (SELECT 1 FROM removed) THEN -1
+           WHEN EXISTS (SELECT 1 FROM inserted) THEN 1
+           ELSE 0
+         END AS d
+       )
+       UPDATE contents SET likes_count = GREATEST(likes_count + (SELECT d FROM delta), 0)
+       WHERE id = $2 AND (SELECT d FROM delta) != 0
+       RETURNING (SELECT d FROM delta) AS delta`,
+      [userId, id]
     )
 
-    if (existing.length > 0) {
-      await pool.query('DELETE FROM likes WHERE user_id = $1 AND content_id = $2', [req.user!.userId, id])
-    } else {
-      await pool.query('INSERT INTO likes (user_id, content_id) VALUES ($1, $2)', [req.user!.userId, id])
-    }
-
-    await pool.query(
-      'UPDATE contents SET likes_count = (SELECT COUNT(*) FROM likes WHERE content_id = $1) WHERE id = $1',
-      [id]
-    )
-    res.json({ ok: true, liked: existing.length === 0 })
+    const delta = rows[0]?.delta ?? 0
+    res.json({ ok: true, liked: delta === 1 })
   } catch (err) {
+    console.error('Like toggle error:', err)
     res.status(500).json({ error: '点赞失败' })
   }
 })

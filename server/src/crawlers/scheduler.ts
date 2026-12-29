@@ -1,10 +1,10 @@
-import cron from 'node-cron'
+import cron, { ScheduledTask } from 'node-cron'
 import { refreshCache } from '../services/autoReview.js'
 import { ArxivCrawler } from './arxiv.js'
 import { SemanticScholarCrawler } from './semantic-scholar.js'
 import { RssNewsCrawler } from './rss-news.js'
 
-let jobs: cron.ScheduledTask[] = []
+let jobs: ScheduledTask[] = []
 
 export function startScheduler(): void {
   console.log('[Scheduler] Starting content acquisition scheduler...')

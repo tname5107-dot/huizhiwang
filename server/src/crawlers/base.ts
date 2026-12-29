@@ -1,4 +1,5 @@
 import { pool } from '../db/pool.js'
+import { createContent } from '../services/contentService.js'
 
 export interface CrawlerItem {
   title: string
@@ -29,27 +30,18 @@ export abstract class BaseCrawler {
     const exists = await this.checkDuplicate(item)
     if (exists) return 'skipped'
 
-    const fullContent = item.content || item.summary
-    const status = 'published'
+    const contentType = this.contentType() as 'knowledge' | 'community' | 'collaboration' | 'news'
 
-    const extra = JSON.stringify({ category: item.category, source: item.source, sourceUrl: item.sourceUrl || null })
-    const { rows: [created] } = await pool.query(
-      `INSERT INTO contents (content_type, title, summary, body, extra, tags, author_id, source, status, published_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-       RETURNING id`,
-      [
-        this.contentType(),
-        item.title.slice(0, 500),
-        item.summary?.slice(0, 1000) || '',
-        fullContent,
-        extra,
-        item.tags || [],
-        this.authorId(),
-        'crawler',
-        status,
-        status === 'published' ? new Date().toISOString() : null,
-      ]
-    )
+    await createContent({
+      contentType,
+      title: item.title.slice(0, 500),
+      body: item.content || item.summary || '',
+      summary: item.summary?.slice(0, 1000) || '',
+      tags: item.tags || [],
+      extra: { category: item.category, source: item.source, sourceUrl: item.sourceUrl || null },
+      authorId: this.authorId(),
+      source: 'crawler',
+    })
     return 'inserted'
   }
 

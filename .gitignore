@@ -30,6 +30,33 @@ test-results/
 # Generated images
 图片/
 
+# Superpowers brainstorm artifacts
+.superpowers/
+
+# Build artifacts (accidentally tracked)
+dist.tar.gz
+server-src.tar.gz
+
+# Claude Code worktrees
+.claude/worktrees/
+
+# Agent / editor local state (may contain local credentials)
+.workbuddy/
+.codex/
+.trae/
+.mcp.json
+.claude/settings.local.json
+
+# Temporary working files and screenshots
+tmp/
+*.miora
+.ai-review/
+docs/screenshots/
+screenshots/
+
+# Deployment archives
+deploy.tar.gz
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

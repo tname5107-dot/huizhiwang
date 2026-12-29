@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
-import { Card, CardContent, CardTitle, CardDescription } from '@/components/ui/card'
+import { CardContent, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -108,7 +108,7 @@ export function SearchPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold font-[family-name:var(--font-heading)] flex items-center gap-2 mb-6">
+      <h1 className="text-3xl font-bold font-heading flex items-center gap-2 mb-6">
         <Search className="w-7 h-7 text-primary" />
         全站搜索
       </h1>
@@ -120,12 +120,12 @@ export function SearchPage() {
           value={searchText}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchText(e.target.value)}
           onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter') handleSearch() }}
-          className="pl-9 bg-secondary/30 border-0"
+          className="pl-9 bg-card/95 backdrop-blur-sm border border-border/50"
         />
       </div>
 
       <Tabs value={activeType} onValueChange={handleTypeChange} className="mb-6">
-        <TabsList className="bg-secondary/50 gap-1 p-1">
+        <TabsList className="bg-card/80 backdrop-blur-sm gap-1 p-1">
           <TabsTrigger value="all" className="text-xs">全部</TabsTrigger>
           {Object.entries(TYPE_CONFIG).map(([key, cfg]) => (
             <TabsTrigger key={key} value={key} className="text-xs gap-1">
@@ -141,7 +141,7 @@ export function SearchPage() {
       ) : error && items.length === 0 ? (
         <ErrorRetry message={error} onRetry={() => { setError(null); setLoading(true); doSearch(q, activeType, 1, false).finally(() => setLoading(false)) }} />
       ) : !q.trim() ? (
-        <EmptyState icon={Search} title="输入关键词开始搜索" description="搜索知无涯、资讯、社区、协作中的内容" />
+        <EmptyState icon={Search} title="输入关键词开始搜索" description="搜索知无涯、资讯、社区、协作中的内容" className="py-16 max-w-md mx-auto bg-card/90 backdrop-blur-sm border border-border/40 rounded-2xl" />
       ) : items.length === 0 ? (
         <EmptyState icon={Search} title="未找到相关结果" description="换个关键词试试" />
       ) : (
@@ -155,7 +155,7 @@ export function SearchPage() {
               return (
                 <ListItemCard key={item.id} onClick={() => navigate(`/${TYPE_PATH[item.contentType] || item.contentType}/${item.id}`)} delay={i * 60}>
                   <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="secondary" className="text-[10px] font-normal bg-primary/8 text-primary gap-1">
+                    <Badge variant="secondary" className="text-xs font-normal bg-primary/8 text-primary gap-1">
                       <cfg.icon className="w-2.5 h-2.5" />
                       {cfg.label}
                     </Badge>

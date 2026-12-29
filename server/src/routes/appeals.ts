@@ -28,12 +28,19 @@ appealsRouter.post('/', authenticate, async (req, res) => {
     const { content_id, reason } = req.body
     if (!content_id || !reason?.trim()) { res.status(400).json({ error: '参数不完整' }); return }
 
-    // Verify content is rejected or withdrawn AND belongs to current user
+    // Verify content is in an appealable state AND belongs to current user
     const { rows: [content] } = await pool.query(
-      "SELECT id, status, author_id FROM contents WHERE id = $1 AND status IN ('rejected', 'withdrawn')",
+      "SELECT id, status, author_id FROM contents WHERE id = $1 AND status IN ('rejected', 'withdrawn', 'hidden', 'deleted', 'appealing')",
       [content_id]
     )
-    if (!content) { res.status(400).json({ error: '只能对被驳回或已撤回的内容申诉' }); return }
+    if (!content) { res.status(400).json({ error: '只能对被驳回、已撤回、隐藏或已删除的内容申诉' }); return }
+
+    // Check for existing pending appeal
+    const { rows: [existingAppeal] } = await pool.query(
+      "SELECT id FROM appeals WHERE content_id = $1 AND status = 'pending'",
+      [content_id]
+    )
+    if (existingAppeal) { res.status(409).json({ error: '该内容已有待处理的申诉' }); return }
     if (content.author_id !== req.user!.userId) { res.status(403).json({ error: '只能申诉自己的内容' }); return }
 
     // Create appeal and update status

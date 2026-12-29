@@ -1,17 +1,18 @@
 import { useState, useEffect } from 'react'
 import DOMPurify from 'dompurify'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Link } from 'react-router-dom'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
-import { NEWS_CATEGORIES, STATUS_LABELS, STATUS_COLORS, type NewsItem, type Comment, type ContentStatus } from '@/types'
+import { NEWS_CATEGORIES, STATUS_LABELS, STATUS_COLORS, CATEGORY_COLORS, type NewsItem, type Comment } from '@/types'
 import { useAuthStore } from '@/store/authStore'
 import { Heart, Bookmark, MessageCircle, ArrowLeft, Clock, User, Share2, Star, ExternalLink, Eye, Edit3, Trash2 } from 'lucide-react'
 import { ReportButton } from '@/components/content/ReportButton'
 import { AppealButton } from '@/components/content/AppealButton'
+import { CommentCard } from '@/components/common/CommentCard'
 import { EditContentDialog } from '@/components/content/EditContentDialog'
 import { ErrorRetry } from '@/components/common'
 
@@ -105,19 +106,57 @@ export function NewsDetailPage() {
     }).finally(() => setBookmarkLoading(false))
   }
 
-  const handleComment = async () => {
-    if (!newComment.trim() || !user) return
+  const submitComment = async (body: string, parentId?: string) => {
+    if (!user) return
     setSubmitting(true)
-    const res = await fetch(`/api/news/${id}/comments`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ content: newComment }),
-    })
-    const comment = await res.json()
-    setComments(prev => [...prev, comment])
-    setNewComment('')
-    setSubmitting(false)
+    try {
+      const res = await fetch(`/api/news/${id}/comments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: body, parentId }),
+      })
+      const comment = await res.json()
+      if (parentId) {
+        setComments(prev => addReply(prev, parentId, comment))
+      } else {
+        setComments(prev => [...prev, comment])
+      }
+    } finally {
+      setSubmitting(false)
+    }
   }
+
+  const handleComment = async () => {
+    if (!newComment.trim()) return
+    await submitComment(newComment)
+    setNewComment('')
+  }
+
+  const handleReply = async (parentId: string, body: string) => {
+    await submitComment(body, parentId)
+  }
+
+  const handleVote = async (commentId: string, vote: 'up' | 'down') => {
+    const prevComments = JSON.parse(JSON.stringify(comments))
+    applyVoteOptimistic(comments, commentId, vote)
+    setComments([...comments])
+
+    try {
+      const res = await fetch(`/api/news/${id}/comments/${commentId}/vote`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vote }),
+      })
+      if (!res.ok) throw new Error('Vote failed')
+      const result = await res.json()
+      applyVoteResult(comments, commentId, result)
+      setComments([...comments])
+    } catch {
+      setComments(prevComments)
+    }
+  }
+
+  const totalCommentCount = countAll(comments)
 
   const catIcon = NEWS_CATEGORIES.find(c => c.value === item.category)
 
@@ -133,18 +172,18 @@ export function NewsDetailPage() {
 
       <article>
         <div className="flex items-center gap-2 mb-4">
-          <Badge variant="secondary" className="text-xs font-normal bg-primary/8 text-primary">
+          <Badge variant="secondary" className={`text-xs font-normal border ${CATEGORY_COLORS[item.category] || 'bg-primary/8 text-primary'}`}>
             {catIcon?.label} · {item.source}
           </Badge>
           {item.featured && (
-            <Badge className="text-xs font-normal gap-1 bg-amber-500/15 text-amber-600 border-amber-500/20">
+            <Badge className="text-xs font-normal gap-1 bg-[#F59E0B]/10 text-[#F59E0B] border-[#F59E0B]/25">
               <Star className="w-3 h-3" />
               精华
             </Badge>
           )}
         </div>
 
-        <h1 className="text-3xl md:text-4xl font-bold mb-4 leading-tight font-[family-name:var(--font-heading)]">
+        <h1 className="text-3xl md:text-4xl font-bold mb-4 leading-tight font-heading">
           {item.title}
           {user?.id === item.author.id && item.status && item.status !== 'published' && (
             <Badge className={`ml-3 align-middle text-xs font-normal border ${STATUS_COLORS[item.status] || ''}`}>
@@ -155,17 +194,18 @@ export function NewsDetailPage() {
 
         {/* Meta */}
         <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-8 pb-8 border-b">
-          <div className="flex items-center gap-2">
+          <Link to={`/users/${item.author.id}`} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
             <Avatar className="h-8 w-8 ring-2 ring-primary/10">
+              <AvatarImage src={item.author.avatar} />
               <AvatarFallback className="text-xs bg-primary/10 text-primary font-medium">
                 {item.author.username.slice(0, 2)}
               </AvatarFallback>
             </Avatar>
             <div>
-              <p className="text-foreground font-medium text-sm">{item.author.username}</p>
+              <p className="text-foreground font-medium text-sm hover:underline">{item.author.username}</p>
               <p className="text-xs">{item.author.bio}</p>
             </div>
-          </div>
+          </Link>
           <Separator orientation="vertical" className="h-4 hidden sm:block" />
           <span className="flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5" />
@@ -185,7 +225,7 @@ export function NewsDetailPage() {
 
         {/* Source link */}
         {item.sourceUrl && (
-          <Card className="mb-8 bg-secondary/30 border-0 shadow-sm">
+          <Card className="mb-8 bg-secondary/30 ">
             <CardContent className="flex items-center gap-4 py-5">
               <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10 text-primary shrink-0">
                 <ExternalLink className="w-5 h-5" />
@@ -207,7 +247,7 @@ export function NewsDetailPage() {
         {/* Article content */}
         <div
           className="prose prose-neutral max-w-none mb-10 leading-relaxed
-            prose-p:my-3 prose-headings:font-[family-name:var(--font-heading)]
+            prose-p:my-3 prose-headings:font-heading
             prose-h2:text-xl prose-h2:font-semibold prose-h2:mt-8 prose-h2:mb-4
             prose-img:rounded-xl prose-img:shadow-sm"
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.content ?? '<p>暂无详细内容</p>') }}
@@ -250,7 +290,7 @@ export function NewsDetailPage() {
               <Button variant="outline" size="sm" className="gap-2" onClick={() => setEditOpen(true)}>
                 <Edit3 className="w-4 h-4" />编辑
               </Button>
-              <Button variant="outline" size="sm" className="gap-2 text-red-600 border-red-300 hover:bg-red-50" onClick={async () => {
+              <Button variant="outline" size="sm" className="gap-2 text-[#EF4444] border-[#EF4444]/30 hover:bg-[#EF4444]/10" onClick={async () => {
                 if (!window.confirm('确定要永久删除该内容吗？此操作不可恢复。')) return
                 const res = await fetch(`/api/contents/${item.id}`, { method: 'DELETE' })
                 if (res.ok) { navigate('/news') }
@@ -271,14 +311,15 @@ export function NewsDetailPage() {
 
         {/* Comments section */}
         <section>
-          <h2 className="text-xl font-semibold mb-6 font-[family-name:var(--font-heading)] flex items-center gap-2">
+          <h2 className="text-xl font-semibold mb-6 font-heading flex items-center gap-2">
             <MessageCircle className="w-5 h-5 text-primary" />
-            评论 ({comments.length})
+            评论 ({totalCommentCount})
           </h2>
 
           {user ? (
             <div className="flex gap-3 mb-8">
               <Avatar className="h-9 w-9 shrink-0 ring-2 ring-primary/10">
+                <AvatarImage src={user.avatar} />
                 <AvatarFallback className="text-xs bg-primary/10 text-primary font-medium">
                   {user.username.slice(0, 2)}
                 </AvatarFallback>
@@ -299,7 +340,7 @@ export function NewsDetailPage() {
               </div>
             </div>
           ) : (
-            <Card className="mb-8 bg-secondary/20 border-0 shadow-sm">
+            <Card className="mb-8 bg-secondary/20 ">
               <CardContent className="py-6 text-center">
                 <User className="w-8 h-8 text-muted-foreground/40 mx-auto mb-2" />
                 <p className="text-sm text-muted-foreground mb-3">登录后参与讨论</p>
@@ -312,22 +353,13 @@ export function NewsDetailPage() {
 
           <div className="space-y-5">
             {comments.map(comment => (
-              <div key={comment.id} className="flex gap-3 animate-fade-in-up">
-                <Avatar className="h-8 w-8 shrink-0">
-                  <AvatarFallback className="text-xs bg-secondary text-secondary-foreground">
-                    {comment.author.username.slice(0, 2)}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-sm font-medium">{comment.author.username}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {new Date(comment.createdAt).toLocaleDateString('zh-CN')}
-                    </span>
-                  </div>
-                  <p className="text-sm leading-relaxed">{comment.content}</p>
-                </div>
-              </div>
+              <CommentCard
+                key={comment.id}
+                comment={comment}
+                currentUser={user ? { id: user.id, username: user.username, avatar: user.avatar } : null}
+                onReply={handleReply}
+                onVote={handleVote}
+              />
             ))}
             {comments.length === 0 && (
               <p className="text-center text-muted-foreground py-12 text-sm">还没有评论，来发表第一条吧</p>
@@ -354,4 +386,54 @@ export function NewsDetailPage() {
       )}
     </div>
   )
+}
+
+function countAll(comments: Comment[]): number {
+  let count = 0
+  for (const c of comments) {
+    count++
+    if (c.replies?.length) count += countAll(c.replies)
+  }
+  return count
+}
+
+function addReply(comments: Comment[], parentId: string, newReply: Comment): Comment[] {
+  return comments.map(c => {
+    if (c.id === parentId) return { ...c, replies: [...c.replies, newReply] }
+    if (c.replies?.length) return { ...c, replies: addReply(c.replies, parentId, newReply) }
+    return c
+  })
+}
+
+function applyVoteOptimistic(comments: Comment[], commentId: string, vote: 'up' | 'down') {
+  for (const c of comments) {
+    if (c.id === commentId) {
+      const prevVote = c.userVote
+      if (prevVote === vote) {
+        c.userVote = null
+        if (vote === 'up') c.upvotes = Math.max((c.upvotes || 0) - 1, 0)
+        else c.downvotes = Math.max((c.downvotes || 0) - 1, 0)
+      } else {
+        if (prevVote === 'up') c.upvotes = Math.max((c.upvotes || 0) - 1, 0)
+        if (prevVote === 'down') c.downvotes = Math.max((c.downvotes || 0) - 1, 0)
+        c.userVote = vote
+        if (vote === 'up') c.upvotes = (c.upvotes || 0) + 1
+        else c.downvotes = (c.downvotes || 0) + 1
+      }
+      return
+    }
+    if (c.replies?.length) applyVoteOptimistic(c.replies, commentId, vote)
+  }
+}
+
+function applyVoteResult(comments: Comment[], commentId: string, result: { upvotes: number; downvotes: number; userVote: string | null }) {
+  for (const c of comments) {
+    if (c.id === commentId) {
+      c.upvotes = result.upvotes
+      c.downvotes = result.downvotes
+      c.userVote = result.userVote as 'up' | 'down' | null
+      return
+    }
+    if (c.replies?.length) applyVoteResult(c.replies, commentId, result)
+  }
 }

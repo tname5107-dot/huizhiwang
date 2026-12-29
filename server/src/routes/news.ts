@@ -1,50 +1,30 @@
 import { Router } from 'express'
 import { pool } from '../db/pool.js'
 import { authenticate, optionalAuth } from '../middleware/auth.js'
-import { autoReview } from '../services/autoReview.js'
+import { createContent, createComment, buildCommentTree } from '../services/contentService.js'
+import { blockMuteFilter } from '../utils/blockFilter.js'
+import { AUTHOR_SELECT, ITEM_SELECT_BASE, timeFilter, sortClause, ATOMIC_LIKE_TOGGLE, ATOMIC_BOOKMARK_TOGGLE, COMMENT_TREE_QUERY, COMMENT_VOTE_TOGGLE_SQL } from '../utils/queryHelpers.js'
+import { notifyLike } from '../services/notificationService.js'
 
 export const newsRouter = Router()
 
-const AUTHOR_SELECT = `json_build_object(
-  'id', u.id, 'username', u.username, 'avatar', u.avatar,
-  'bio', COALESCE(u.bio, '知识探索者'), 'selfIntro', u.self_intro,
-  'goodAt', u.good_at, 'role', u.role
-)`
-
 const ITEM_SELECT = `
-  c.id, c.content_type AS "contentType", c.title, c.summary, c.body AS "content",
-  c.extra, c.extra->>'category' AS category, c.tags, c.status, c.source,
-  c.likes_count AS "likesCount", c.comments_count AS "commentsCount",
-  c.bookmarks_count AS "bookmarksCount", c.views_count AS "viewsCount",
-  c.hotness, c.featured,
-  c.created_at AS "createdAt", c.updated_at AS "updatedAt",
-  c.published_at AS "publishedAt"
+  ${ITEM_SELECT_BASE},
+  c.extra->>'category' AS category
 `
 
-function sortClause(sort: string): string {
-  switch (sort) {
-    case 'hotness': return 'ORDER BY c.hotness DESC'
-    case 'oldest': return 'ORDER BY c.created_at ASC'
-    default: return 'ORDER BY c.created_at DESC'
-  }
-}
-
-function timeFilter(time: string): string {
-  switch (time) {
-    case 'today': return "AND c.created_at >= CURRENT_DATE"
-    case 'week': return "AND c.created_at >= CURRENT_DATE - INTERVAL '7 days'"
-    case 'month': return "AND c.created_at >= CURRENT_DATE - INTERVAL '30 days'"
-    case '3months': return "AND c.created_at >= CURRENT_DATE - INTERVAL '90 days'"
-    default: return ''
-  }
-}
-
-newsRouter.get('/', async (req, res) => {
+newsRouter.get('/', optionalAuth, async (req, res) => {
   try {
     const { category, search, sort = 'newest', time = 'all' } = req.query as Record<string, string>
-    const params: unknown[] = ['news', 'published']
+    const params: unknown[] = ['news']
 
-    let where = "AND c.content_type = $1 AND c.status = $2"
+    let where = "AND c.content_type = $1 AND (c.status = 'published'"
+
+    if (req.user?.userId) {
+      params.push(req.user.userId)
+      where += ` OR ((c.status = 'hidden' OR c.status = 'appealing') AND c.author_id = $${params.length})`
+    }
+    where += ')'
 
     if (category && category !== 'all') {
       params.push(category)
@@ -53,6 +33,12 @@ newsRouter.get('/', async (req, res) => {
     if (search) {
       params.push(`%${search}%`)
       where += ` AND (c.title ILIKE $${params.length} OR array_to_string(c.tags, ',') ILIKE $${params.length})`
+    }
+
+    // Block/mute filtering for authenticated users
+    if (req.user?.userId) {
+      params.push(req.user.userId)
+      where += ' ' + blockMuteFilter(params.length)
     }
 
     const sql = `
@@ -81,10 +67,18 @@ newsRouter.get('/:id', optionalAuth, async (req, res) => {
     if (rows.length === 0) { res.status(404).json({ error: '未找到' }); return }
 
     const item = rows[0]
-    if (item.status === 'hidden') {
+    if (item.status === 'deleted') { res.status(404).json({ error: '未找到' }); return }
+    if (item.status === 'hidden' || item.status === 'appealing') {
       const isAuthor = req.user?.userId === item.author?.id
       const isAdmin = req.user?.role === 'admin'
       if (!isAuthor && !isAdmin) { res.status(404).json({ error: '未找到' }); return }
+
+      const { rows: logs } = await pool.query(
+        `SELECT action, reason, operator_type AS "operatorType", created_at AS "createdAt"
+         FROM review_logs WHERE content_id = $1 ORDER BY created_at DESC LIMIT 5`,
+        [id]
+      )
+      item.reviewLogs = logs
     }
 
     pool.query('UPDATE contents SET views_count = views_count + 1 WHERE id = $1', [id]).catch(() => {})
@@ -97,73 +91,65 @@ newsRouter.get('/:id', optionalAuth, async (req, res) => {
 
 newsRouter.post('/', authenticate, async (req, res) => {
   try {
-    const { title, summary, content, category, source, tags } = req.body
+    const { title, summary, content, category, source, tags, fileName, fileUrl, fileType, fileSize, extractedText } = req.body
     if (!title?.trim()) { res.status(400).json({ error: '标题不能为空' }); return }
 
-    const authorSource = req.user!.role === 'admin' ? 'admin' : 'user'
-    let status = 'published'
+    const item = await createContent({
+      contentType: 'news',
+      title,
+      body: content || '',
+      summary: summary || '',
+      tags: tags || [],
+      extra: {
+        category: category || 'academic',
+        source: source || '用户投稿',
+        fileName: fileName || undefined,
+        fileUrl: fileUrl || undefined,
+        fileType: fileType || undefined,
+        fileSize: fileSize || undefined,
+        extractedText: extractedText || undefined,
+      },
+      authorId: req.user!.userId,
+      source: req.user!.role === 'admin' ? 'admin' : 'user',
+    })
 
-    if (authorSource === 'user') {
-      const result = autoReview(title, content || '')
-      if (result.decision === 'reject') status = 'rejected'
-      else if (result.decision === 'escalate') status = 'pending'
-
-      const { rows: [item] } = await pool.query(
-        `INSERT INTO contents (content_type, title, summary, body, extra, tags, author_id, source, status, published_at)
-         VALUES ('news', $1, $2, $3, $4, $5, $6, $7, $8, $9)
-         RETURNING id`,
-        [title, summary || '', content || '', JSON.stringify({ category: category || 'academic', source: source || '用户投稿' }),
-         tags || [], req.user!.userId, authorSource, status,
-         status === 'published' ? new Date().toISOString() : null]
-      )
-
-      await pool.query(
-        `INSERT INTO review_logs (content_id, action, from_status, to_status, operator_type, reason)
-         VALUES ($1, $2, 'pending', $3, 'auto', $4)`,
-        [item.id, status === 'pending' ? 'escalate' : status === 'rejected' ? 'auto_reject' : 'auto_approve', status, result.reason || '自动审核通过']
-      )
-
-      const { rows: [created] } = await pool.query(
-        `SELECT ${ITEM_SELECT}, ${AUTHOR_SELECT} AS author
-         FROM contents c JOIN users u ON c.author_id = u.id WHERE c.id = $1`, [item.id]
-      )
-      res.json(created)
-      return
-    }
-
-    const { rows: [item] } = await pool.query(
-      `INSERT INTO contents (content_type, title, summary, body, extra, tags, author_id, source, status, published_at)
-       VALUES ('news', $1, $2, $3, $4, $5, $6, $7, $8, $9)
-       RETURNING id`,
-      [title, summary || '', content || '', JSON.stringify({ category: category || 'academic', source: source || '用户投稿' }),
-       tags || [], req.user!.userId, authorSource, status, new Date().toISOString()]
-    )
-
-    const { rows: [created] } = await pool.query(
-      `SELECT ${ITEM_SELECT}, ${AUTHOR_SELECT} AS author
-       FROM contents c JOIN users u ON c.author_id = u.id WHERE c.id = $1`, [item.id]
-    )
-    res.json(created)
+    res.json(item)
   } catch (err) {
     console.error('POST /api/news error:', err)
     res.status(500).json({ error: '创建资讯失败' })
   }
 })
 
-newsRouter.get('/:id/comments', async (req, res) => {
+newsRouter.get('/:id/comments', optionalAuth, async (req, res) => {
   try {
     const { id } = req.params
-    const { rows } = await pool.query(
-      `SELECT cm.id, cm.body AS content, cm.parent_id AS "parentId", cm.created_at AS "createdAt",
-              json_build_object('id', u.id, 'username', u.username, 'avatar', u.avatar, 'bio', COALESCE(u.bio, ''),
-                'selfIntro', u.self_intro, 'goodAt', u.good_at, 'role', u.role) AS author
-       FROM comments cm JOIN users u ON cm.author_id = u.id
-       WHERE cm.content_id = $1 AND cm.parent_id IS NULL
-       ORDER BY cm.created_at ASC`,
-      [id]
-    )
-    res.json(rows)
+    const { rows } = await pool.query(COMMENT_TREE_QUERY, [id])
+
+    const tree = buildCommentTree(rows)
+
+    if (req.user?.userId) {
+      const commentIds = rows.map((r: { id: string }) => r.id)
+      if (commentIds.length > 0) {
+        const { rows: votes } = await pool.query(
+          `SELECT comment_id AS "commentId", vote_type AS "voteType"
+           FROM comment_votes WHERE user_id = $1 AND comment_id = ANY($2)`,
+          [req.user.userId, commentIds]
+        )
+        const voteMap = new Map(votes.map((v: { commentId: string; voteType: string }) => [v.commentId, v.voteType]))
+        const setVotes = (comments: Record<string, unknown>[]) => {
+          for (const c of comments) {
+            c.userVote = voteMap.get(c.id as string) || null
+            const replies = c.replies as Record<string, unknown>[] | undefined
+            if (replies?.length) setVotes(replies)
+          }
+        }
+        setVotes(tree as Record<string, unknown>[])
+      }
+    }
+
+    res.json(tree)
   } catch (err) {
+    console.error('GET /api/news/:id/comments error:', err)
     res.status(500).json({ error: '获取评论失败' })
   }
 })
@@ -171,58 +157,71 @@ newsRouter.get('/:id/comments', async (req, res) => {
 newsRouter.post('/:id/comments', authenticate, async (req, res) => {
   try {
     const { id } = req.params
-    const { content } = req.body
-    if (!content?.trim()) { res.status(400).json({ error: '评论不能为空' }); return }
+    const { content, parentId } = req.body
+
+    const comment = await createComment(id, content, req.user!.userId, 'news', parentId || null)
+    res.json(comment)
+  } catch (err: any) {
+    if (err.statusCode === 422) {
+      res.status(422).json({ error: err.message })
+      return
+    }
+    if (err.statusCode === 400 || err.statusCode === 404) {
+      res.status(err.statusCode).json({ error: err.message })
+      return
+    }
+    console.error('POST /api/news/:id/comments error:', err)
+    res.status(500).json({ error: '评论失败' })
+  }
+})
+
+newsRouter.post('/:id/comments/:commentId/vote', authenticate, async (req, res) => {
+  try {
+    const { commentId } = req.params
+    const { vote } = req.body
+    const userId = req.user!.userId
+
+    if (!['up', 'down'].includes(vote)) {
+      res.status(400).json({ error: 'vote must be "up" or "down"' })
+      return
+    }
+
+    const { rows } = await pool.query(COMMENT_VOTE_TOGGLE_SQL, [userId, commentId, vote])
+    const { previousVote, newVote, removed } = rows[0]
+
+    if (previousVote === 'up') await pool.query('UPDATE comments SET upvotes = GREATEST(upvotes - 1, 0) WHERE id = $1', [commentId])
+    if (previousVote === 'down') await pool.query('UPDATE comments SET downvotes = GREATEST(downvotes - 1, 0) WHERE id = $1', [commentId])
+    if (newVote === 'up') await pool.query('UPDATE comments SET upvotes = upvotes + 1 WHERE id = $1', [commentId])
+    if (newVote === 'down') await pool.query('UPDATE comments SET downvotes = downvotes + 1 WHERE id = $1', [commentId])
 
     const { rows: [comment] } = await pool.query(
-      `INSERT INTO comments (content_id, author_id, body) VALUES ($1, $2, $3) RETURNING id, body AS content, parent_id AS "parentId", created_at AS "createdAt"`,
-      [id, req.user!.userId, content]
-    )
-
-    await pool.query('UPDATE contents SET comments_count = comments_count + 1 WHERE id = $1', [id])
-    pool.query(`SELECT author_id FROM contents WHERE id = $1 AND author_id != $2`, [id, req.user!.userId])
-      .then(({ rows: [c] }) => {
-        if (c) pool.query(`INSERT INTO notifications (user_id, type, from_user_id, message, link) VALUES ($1,'new_comment',$2,$3,$4)`, [c.author_id, req.user!.userId, '评论了你的资讯', `/news/${id}`]).catch(() => {})
-      }).catch(() => {})
-
-    const { rows: [user] } = await pool.query(
-      'SELECT id, username, avatar, bio, self_intro, good_at, role FROM users WHERE id = $1',
-      [req.user!.userId]
+      'SELECT upvotes, downvotes FROM comments WHERE id = $1', [commentId]
     )
 
     res.json({
-      ...comment,
-      author: {
-        id: user.id, username: user.username, avatar: user.avatar,
-        bio: user.bio || '', selfIntro: user.self_intro, goodAt: user.good_at || [], role: user.role,
-      },
-      replies: [],
+      ok: true,
+      upvotes: comment.upvotes,
+      downvotes: comment.downvotes,
+      userVote: removed ? null : newVote,
     })
   } catch (err) {
-    res.status(500).json({ error: '评论失败' })
+    console.error('Comment vote error:', err)
+    res.status(500).json({ error: '投票失败' })
   }
 })
 
 newsRouter.post('/:id/like', authenticate, async (req, res) => {
   try {
     const { id } = req.params
-    const { rows: existing } = await pool.query(
-      'SELECT id FROM likes WHERE user_id = $1 AND content_id = $2',
-      [req.user!.userId, id]
-    )
-    if (existing.length > 0) {
-      await pool.query('DELETE FROM likes WHERE user_id = $1 AND content_id = $2', [req.user!.userId, id])
-    } else {
-      await pool.query('INSERT INTO likes (user_id, content_id) VALUES ($1, $2)', [req.user!.userId, id])
-    }
-    await pool.query('UPDATE contents SET likes_count = (SELECT COUNT(*) FROM likes WHERE content_id = $1) WHERE id = $1', [id])
-    if (existing.length === 0) {
-      pool.query(`SELECT author_id FROM contents WHERE id = $1 AND author_id != $2`, [id, req.user!.userId])
-        .then(({ rows: [c] }) => {
-          if (c) pool.query(`INSERT INTO notifications (user_id, type, from_user_id, message, link) VALUES ($1,'new_like',$2,$3,$4)`, [c.author_id, req.user!.userId, '赞了你的资讯', `/news/${id}`]).catch(() => {})
-        }).catch(() => {})
-    }
-    res.json({ ok: true, liked: existing.length === 0 })
+    const userId = req.user!.userId
+
+    const { rows } = await pool.query(ATOMIC_LIKE_TOGGLE, [userId, id])
+    const delta = rows[0]?.delta ?? 0
+    const liked = delta === 1
+
+    if (liked) notifyLike(id, userId, `/news/${id}`)
+
+    res.json({ ok: true, liked })
   } catch (err) {
     res.status(500).json({ error: '点赞失败' })
   }
@@ -231,17 +230,9 @@ newsRouter.post('/:id/like', authenticate, async (req, res) => {
 newsRouter.post('/:id/bookmark', authenticate, async (req, res) => {
   try {
     const { id } = req.params
-    const { rows: existing } = await pool.query(
-      'SELECT id FROM bookmarks WHERE user_id = $1 AND content_id = $2',
-      [req.user!.userId, id]
-    )
-    if (existing.length > 0) {
-      await pool.query('DELETE FROM bookmarks WHERE user_id = $1 AND content_id = $2', [req.user!.userId, id])
-    } else {
-      await pool.query('INSERT INTO bookmarks (user_id, content_id) VALUES ($1, $2)', [req.user!.userId, id])
-    }
-    await pool.query('UPDATE contents SET bookmarks_count = (SELECT COUNT(*) FROM bookmarks WHERE content_id = $1) WHERE id = $1', [id])
-    res.json({ ok: true, bookmarked: existing.length === 0 })
+    const { rows } = await pool.query(ATOMIC_BOOKMARK_TOGGLE, [req.user!.userId, id])
+    const delta = rows[0]?.delta ?? 0
+    res.json({ ok: true, bookmarked: delta === 1 })
   } catch (err) {
     res.status(500).json({ error: '收藏失败' })
   }
